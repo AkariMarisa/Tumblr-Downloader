@@ -114,4 +114,23 @@
         <item name="thumbTint">@color/aurora_switch_thumb_tint</item>
     </style>
 
+    <!-- ============ Bottom sheet (account sheet, Phase 1) ============ -->
+
+    <!-- Top-only 28dp rounding; bottom corners stay 0 (parent="").
+         Material 1.11 exposes per-corner sizes (no plain cornerSizeTop). -->
+    <style name="ShapeAppearanceOverlay.TumblrDownloader.Aurora.Sheet.Top" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">28dp</item>
+        <item name="cornerSizeTopRight">28dp</item>
+    </style>
+
+    <style name="Widget.TumblrDownloader.Aurora.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="shapeAppearance">@style/ShapeAppearanceOverlay.TumblrDownloader.Aurora.Sheet.Top</item>
+    </style>
+
+    <style name="Theme.TumblrDownloader.Aurora.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.TumblrDownloader.Aurora.BottomSheet</item>
+        <item name="colorSurface">@color/aurora_glass_fill_strong</item>
+    </style>
+
 </resources>

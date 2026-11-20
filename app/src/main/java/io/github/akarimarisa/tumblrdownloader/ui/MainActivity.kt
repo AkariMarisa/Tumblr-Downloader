@@ -7,14 +7,10 @@ import android.content.SharedPreferences
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.Menu
-import android.view.MenuItem
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.view.GravityCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -25,7 +21,6 @@ import io.github.akarimarisa.tumblrdownloader.TumblrDownloaderApplication
 import io.github.akarimarisa.tumblrdownloader.databinding.ActivityMainBinding
 import io.github.akarimarisa.tumblrdownloader.model.DownloadStatus
 import io.github.akarimarisa.tumblrdownloader.ui.auth.TumblrLoginActivity
-import io.github.akarimarisa.tumblrdownloader.ui.about.AboutActivity
 import io.github.akarimarisa.tumblrdownloader.ui.settings.SettingsActivity
 import io.github.akarimarisa.tumblrdownloader.utils.ClipboardDedupe
 import io.github.akarimarisa.tumblrdownloader.utils.DownloadUtils
@@ -33,7 +28,6 @@ import io.github.akarimarisa.tumblrdownloader.utils.LocaleHelper
 import io.github.akarimarisa.tumblrdownloader.utils.LocalizedToast
 import io.github.akarimarisa.tumblrdownloader.utils.BlogFeedParser
 import io.github.akarimarisa.tumblrdownloader.utils.TumblrParser
-import com.google.android.material.tabs.TabLayoutMediator
 import io.github.akarimarisa.tumblrdownloader.ui.download.DownloadFragment
 import io.github.akarimarisa.tumblrdownloader.ui.download.DownloadsFragment
 import kotlinx.coroutines.launch
@@ -65,7 +59,7 @@ private const val CLIPBOARD_CHECK_DELAY_MS = 200L
 /** After a share is handled, the clipboard is ignored for this long so its stale content cannot fire a second flow. */
 private const val SHARE_CLIPBOARD_GRACE_MS = 5_000L
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), AccountSheet.Listener {
 
     private lateinit var binding: ActivityMainBinding
     private val viewModel: MainViewModel by viewModels()
@@ -95,10 +89,9 @@ class MainActivity : AppCompatActivity() {
      * last-URL check in [handleClipboardAutoDownload] stays as the fallback
      * when no change signal arrives at all.
      */
-    private lateinit var toggle: ActionBarDrawerToggle
-    private var clearAllMenu: MenuItem? = null
-    private var pauseAllMenu: MenuItem? = null
-    private var resumeAllMenu: MenuItem? = null
+    /** Queue-wide actions shown in the Downloads-tab overflow popup. */
+    private var hasPausable = false
+    private var hasResumable = false
 
     private val loginLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -128,23 +121,18 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, OnboardingActivity::class.java))
         }
 
-        setSupportActionBar(binding.toolbar)
-
         binding.viewPager.adapter = MainPagerAdapter(this)
-        TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, position ->
-            tab.text = listOf(getString(R.string.tab_download), getString(R.string.tab_downloads))[position]
-        }.attach()
 
         binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 val isDownloadsTab = position == 1
-                clearAllMenu?.isVisible = isDownloadsTab
-                pauseAllMenu?.isVisible = isDownloadsTab
-                resumeAllMenu?.isVisible = isDownloadsTab
+                binding.btnOverflow.isVisible = isDownloadsTab
+                binding.bottomNav.selectedItemId =
+                    if (isDownloadsTab) R.id.nav_downloads else R.id.nav_download
             }
         })
 
-        setupDrawer()
+        setupNavigation()
         collectTumblrAccount()
         collectDownloadsState()
         TumblrDownloaderApplication.registerClipboardListener(this)
@@ -265,113 +253,95 @@ class MainActivity : AppCompatActivity() {
         handleIncomingIntent(intent)
     }
 
-    private fun setupDrawer() {
-        toggle = ActionBarDrawerToggle(
-            this, binding.drawerLayout, binding.toolbar,
-            R.string.navigation_drawer_open, R.string.navigation_drawer_close
-        )
-        toggle.isDrawerIndicatorEnabled = true
-        binding.drawerLayout.addDrawerListener(toggle)
-        toggle.syncState()
-
-        binding.navView.setNavigationItemSelectedListener(this::onNavItemSelected)
-
-        binding.navView.getHeaderView(0).setOnClickListener {
-            binding.drawerLayout.closeDrawer(GravityCompat.START)
-            // If already logged in, don't re-open the login page
-            // (Tumblr shows the dashboard, which is confusing).
-            // TODO: navigate to user settings / profile instead.
-            if (!viewModel.tumblrAccount.value.isLoggedIn) {
-                loginLauncher.launch(TumblrLoginActivity.newIntent(this, ""))
+    private fun setupNavigation() {
+        binding.bottomNav.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_download -> {
+                    binding.viewPager.currentItem = 0
+                    true
+                }
+                R.id.nav_downloads -> {
+                    binding.viewPager.currentItem = 1
+                    true
+                }
+                R.id.nav_settings -> {
+                    // Settings is its own Activity: launch it on top and keep
+                    // the current tab selected (return false).
+                    startActivity(Intent(this, SettingsActivity::class.java))
+                    false
+                }
+                else -> false
             }
         }
+        binding.ivAvatar.setOnClickListener { openAccountSheet() }
+        binding.btnOverflow.setOnClickListener { showActionsMenu() }
     }
 
-    private fun onNavItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.menu_settings -> startActivity(Intent(this, SettingsActivity::class.java))
-            R.id.menu_logout -> {
-                viewModel.clearSavedCookies()
-                LocalizedToast.show(LocaleHelper.contextForAppLocale(this), R.string.cookies_cleared_toast, android.widget.Toast.LENGTH_SHORT)
-            }
-            R.id.menu_tutorial -> startActivity(
-                OnboardingActivity.newTutorialIntent(this)
-            )
-            R.id.menu_about -> startActivity(Intent(this, AboutActivity::class.java))
-        }
-        binding.drawerLayout.closeDrawer(GravityCompat.START)
-        return true
+    private fun openAccountSheet() {
+        val account = viewModel.tumblrAccount.value
+        AccountSheet.newInstance(
+            username = account.username,
+            status = account.status,
+            avatarUrl = account.avatarUrl,
+            loggedIn = account.isLoggedIn
+        ).show(supportFragmentManager, "account")
+    }
+
+    override fun onAccountLogin() {
+        loginLauncher.launch(TumblrLoginActivity.newIntent(this, ""))
+    }
+
+    override fun onAccountLogout() {
+        viewModel.clearSavedCookies()
+        LocalizedToast.show(
+            LocaleHelper.contextForAppLocale(this),
+            R.string.cookies_cleared_toast,
+            android.widget.Toast.LENGTH_SHORT
+        )
     }
 
     private fun collectTumblrAccount() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.tumblrAccount.collect { account ->
-                    val header = binding.navView.getHeaderView(0)
-                    val avatar = header.findViewById<android.widget.ImageView>(R.id.ivDrawerAvatar)
-                    val username = header.findViewById<android.widget.TextView>(R.id.tvDrawerUserName)
-                    val status = header.findViewById<android.widget.TextView>(R.id.tvDrawerUserStatus)
-
-                    val loggedIn = account.isLoggedIn
-
-                    username.text = if (loggedIn) {
-                        account.username ?: getString(R.string.drawer_user_logged_in)
-                    } else {
-                        getString(R.string.drawer_not_logged_in)
-                    }
-                    status.text = if (loggedIn) {
-                        getString(R.string.drawer_user_status_logged_in,
-                            account.status.orEmpty().ifBlank { getString(R.string.drawer_user_status_online) })
-                    } else {
-                        getString(R.string.drawer_user_status_logged_out)
-                    }
-
+                    // The overlay avatar is the account entry point (IA
+                    // decision 2026-11-19); the sheet reads fresh state from
+                    // the ViewModel when opened, so only the image lives here.
                     val fallback = ContextCompat.getDrawable(this@MainActivity, R.mipmap.ic_launcher)
                     Glide.with(this@MainActivity)
                         .load(account.avatarUrl)
                         .placeholder(fallback)
                         .error(fallback)
                         .circleCrop()
-                        .into(avatar)
-
-                    status.isVisible = true
-
-                    // Show logout button only when logged in
-                    binding.navView.menu.findItem(R.id.menu_logout)?.isVisible = loggedIn
+                        .into(binding.ivAvatar)
                 }
             }
         }
     }
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.toolbar_menu, menu)
-        clearAllMenu = menu.findItem(R.id.menu_clear_all)
-        pauseAllMenu = menu.findItem(R.id.menu_pause_all)
-        resumeAllMenu = menu.findItem(R.id.menu_resume_all)
-        val isDownloadsTab = binding.viewPager.currentItem == 1
-        clearAllMenu?.isVisible = isDownloadsTab
-        pauseAllMenu?.isVisible = isDownloadsTab
-        resumeAllMenu?.isVisible = isDownloadsTab
-        return true
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (toggle.onOptionsItemSelected(item)) return true
-        return when (item.itemId) {
-            R.id.menu_pause_all -> {
-                viewModel.pauseAllDownloads()
-                true
+    private fun showActionsMenu() {
+        val popup = androidx.appcompat.widget.PopupMenu(this, binding.btnOverflow)
+        popup.menuInflater.inflate(R.menu.toolbar_menu, popup.menu)
+        popup.menu.findItem(R.id.menu_pause_all)?.isEnabled = hasPausable
+        popup.menu.findItem(R.id.menu_resume_all)?.isEnabled = hasResumable
+        popup.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.menu_pause_all -> {
+                    viewModel.pauseAllDownloads()
+                    true
+                }
+                R.id.menu_resume_all -> {
+                    viewModel.resumeAllDownloads()
+                    true
+                }
+                R.id.menu_clear_all -> {
+                    showClearAllConfirmation()
+                    true
+                }
+                else -> false
             }
-            R.id.menu_resume_all -> {
-                viewModel.resumeAllDownloads()
-                true
-            }
-            R.id.menu_clear_all -> {
-                showClearAllConfirmation()
-                true
-            }
-            else -> super.onOptionsItemSelected(item)
         }
+        popup.show()
     }
 
     private fun showClearAllConfirmation() {
@@ -395,15 +365,14 @@ class MainActivity : AppCompatActivity() {
     private fun collectDownloadsState() {
         lifecycleScope.launch {
             viewModel.downloads.collect { list ->
-                // Update overflow menu item states based on download list.
-                val hasPausable = list.any {
+                // Popup items are enabled/disabled from these flags each time
+                // the Downloads-tab overflow opens (was: menu item state).
+                hasPausable = list.any {
                     it.status == DownloadStatus.DOWNLOADING || it.status == DownloadStatus.QUEUED
                 }
-                val hasResumable = list.any {
+                hasResumable = list.any {
                     it.status == DownloadStatus.PAUSED || it.status == DownloadStatus.FAILED
                 }
-                pauseAllMenu?.isEnabled = hasPausable
-                resumeAllMenu?.isEnabled = hasResumable
             }
         }
     }
