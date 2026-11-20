@@ -105,6 +105,8 @@ class DownloadsAdapter(
                 else -> "${item.progress}%"
             }
             binding.tvProgress.text = progressText
+            binding.pbRow.progress =
+                if (item.progress < 0) 0f else item.progress.coerceIn(0, 100) / 100f
 
             // Show speed when actively downloading
             if (item.status == DownloadStatus.DOWNLOADING && item.speedBytesPerSecond > 0) {

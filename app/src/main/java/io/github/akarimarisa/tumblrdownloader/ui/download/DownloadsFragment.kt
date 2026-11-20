@@ -17,6 +17,7 @@ import io.github.akarimarisa.tumblrdownloader.R
 import io.github.akarimarisa.tumblrdownloader.databinding.FragmentDownloadsBinding
 import io.github.akarimarisa.tumblrdownloader.model.DownloadItem
 import io.github.akarimarisa.tumblrdownloader.model.DownloadStatus
+import io.github.akarimarisa.tumblrdownloader.ui.MainActivity
 import io.github.akarimarisa.tumblrdownloader.ui.MainViewModel
 import io.github.akarimarisa.tumblrdownloader.ui.media.MediaViewerActivity
 import io.github.akarimarisa.tumblrdownloader.utils.LocaleHelper
@@ -85,6 +86,16 @@ class DownloadsFragment : Fragment() {
         binding.rvBlogJobs.layoutManager = LinearLayoutManager(requireContext())
         binding.rvBlogJobs.adapter = blogJobAdapter
 
+        // Queue-wide actions — the toolbar overflow menu's new home
+        // (approved 2026-11-20: no overflow button, text action row under
+        // the headline). The clear confirmation lives in MainActivity
+        // (it wipes the clipboard dedupe key as part of the flow).
+        binding.btnPauseAll.setOnClickListener { viewModel.pauseAllDownloads() }
+        binding.btnResumeAll.setOnClickListener { viewModel.resumeAllDownloads() }
+        binding.btnClearAll.setOnClickListener {
+            (requireActivity() as MainActivity).showClearAllConfirmation()
+        }
+
         viewLifecycleOwner.lifecycleScope.launch {
             // repeatOnLifecycle re-collects the Flow every time the screen returns to
             // the foreground; otherwise the UI would not refresh after background
@@ -99,6 +110,13 @@ class DownloadsFragment : Fragment() {
                     val visible = list.filter { it.batchId == null }
                     standaloneEmpty = visible.isEmpty()
                     adapter.submitList(visible)
+                    // Action-row enable states (was: toolbar menu items)
+                    binding.btnPauseAll.isEnabled = list.any {
+                        it.status == DownloadStatus.DOWNLOADING || it.status == DownloadStatus.QUEUED
+                    }
+                    binding.btnResumeAll.isEnabled = list.any {
+                        it.status == DownloadStatus.PAUSED || it.status == DownloadStatus.FAILED
+                    }
                     updateEmptyState()
                 }
             }

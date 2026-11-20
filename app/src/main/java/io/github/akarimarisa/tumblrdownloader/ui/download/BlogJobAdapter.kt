@@ -160,7 +160,7 @@ class BlogJobAdapter(
             // Progress bar — see [blogCardProgress] for the precedence rules.
             val progress = blogCardProgress(ui, posts)
             binding.pbProgress.isIndeterminate = progress.indeterminate
-            if (progress.percent >= 0) binding.pbProgress.progress = progress.percent
+            if (progress.percent >= 0) binding.pbProgress.progress = progress.percent.toFloat()
 
             // Download summary line under the bar (media done / media total).
             binding.tvSummary.isVisible = false

@@ -1,45 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Download task row (Phase 1 C4) — mockup design-b Screen 2 task cards:
+  small thumb, title/status, gradient progress bar, % chip, actions.
+  All ids unchanged (DownloadsAdapter drives them).
+-->
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.TumblrDownloader.Aurora.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginVertical="1dp"
-    android:layout_marginHorizontal="1dp"
-    app:cardCornerRadius="10dp"
-    app:cardUseCompatPadding="true"
+    android:layout_marginVertical="3dp"
+    android:layout_marginHorizontal="2dp"
     app:cardPreventCornerOverlap="true"
-    app:strokeWidth="1dp"
-    app:strokeColor="@color/gray_300"
-    app:cardElevation="0dp">
+    app:cardUseCompatPadding="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="6dp"
-        android:gravity="center_vertical">
+        android:padding="8dp">
 
         <ImageView
             android:id="@+id/ivThumb"
-            android:layout_width="130dp"
-            android:layout_height="130dp"
-            android:scaleType="centerCrop"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
             android:contentDescription="@string/downloaded_media"
+            android:scaleType="centerCrop"
             android:src="@android:drawable/ic_menu_gallery" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginStart="12dp">
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/tvTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/aurora_ink"
                 android:textStyle="bold"
                 tools:text="Image 1" />
 
@@ -47,32 +52,52 @@
                 android:id="@+id/tvStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:textColor="@color/aurora_secondary"
                 android:textSize="12sp"
                 tools:text="Queued" />
 
-            <TextView
-                android:id="@+id/tvProgress"
+            <io.github.akarimarisa.tumblrdownloader.ui.aurora.GradientProgressView
+                android:id="@+id/pbRow"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textSize="12sp"
-                tools:text="0%" />
+                android:layout_height="6dp"
+                android:layout_marginTop="6dp" />
 
             <TextView
                 android:id="@+id/tvSpeed"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="12sp"
-                android:textColor="@color/gray_500"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/aurora_soft"
+                android:textSize="11sp"
                 android:visibility="gone"
                 tools:text="256 KB/s" />
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/tvProgress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/aurora_btn_tonal"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:maxWidth="110dp"
+            android:paddingStart="10dp"
+            android:paddingTop="5dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="5dp"
+            android:textColor="@color/aurora_accent"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            tools:text="64%" />
+
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:layout_marginStart="8dp"
-            android:gravity="center">
+            android:layout_marginStart="4dp"
+            android:gravity="center"
+            android:orientation="vertical">
 
             <ImageButton
                 android:id="@+id/btnStart"
@@ -80,10 +105,10 @@
                 android:layout_height="36dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/start_download"
-                android:src="@android:drawable/ic_media_play"
-                app:tint="@color/blue_500"
+                android:padding="6dp"
+                android:src="@drawable/ic_aurora_play"
                 android:visibility="gone"
-                android:padding="4dp" />
+                app:tint="@color/aurora_accent" />
 
             <ImageButton
                 android:id="@+id/btnPause"
@@ -91,10 +116,10 @@
                 android:layout_height="36dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/pause_download"
-                android:src="@android:drawable/ic_media_pause"
-                app:tint="@color/gray_500"
+                android:padding="6dp"
+                android:src="@drawable/ic_aurora_pause"
                 android:visibility="gone"
-                android:padding="4dp" />
+                app:tint="@color/aurora_ink" />
 
             <ImageButton
                 android:id="@+id/btnRemove"
@@ -103,10 +128,9 @@
                 android:layout_marginTop="4dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/remove_download"
-                android:src="@android:drawable/ic_menu_close_clear_cancel"
-                app:tint="@color/red_500"
-                android:padding="4dp" />
-
+                android:padding="6dp"
+                android:src="@drawable/ic_aurora_close"
+                app:tint="@color/red_500" />
         </LinearLayout>
 
     </LinearLayout>

@@ -14,7 +14,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -92,10 +91,6 @@ class MainActivity : AppCompatActivity(), AccountSheet.Listener {
      * last-URL check in [handleClipboardAutoDownload] stays as the fallback
      * when no change signal arrives at all.
      */
-    /** Queue-wide actions shown in the Downloads-tab overflow popup. */
-    private var hasPausable = false
-    private var hasResumable = false
-
     private val loginLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
@@ -153,16 +148,13 @@ class MainActivity : AppCompatActivity(), AccountSheet.Listener {
 
         binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
-                val isDownloadsTab = position == 1
-                binding.btnOverflow.isVisible = isDownloadsTab
                 binding.bottomNav.selectedItemId =
-                    if (isDownloadsTab) R.id.nav_downloads else R.id.nav_download
+                    if (position == 1) R.id.nav_downloads else R.id.nav_download
             }
         })
 
         setupNavigation()
         collectTumblrAccount()
-        collectDownloadsState()
         TumblrDownloaderApplication.registerClipboardListener(this)
         handleIncomingIntent(intent)
     }
@@ -302,7 +294,6 @@ class MainActivity : AppCompatActivity(), AccountSheet.Listener {
             }
         }
         binding.ivAvatar.setOnClickListener { openAccountSheet() }
-        binding.btnOverflow.setOnClickListener { showActionsMenu() }
     }
 
     private fun openAccountSheet() {
@@ -347,32 +338,11 @@ class MainActivity : AppCompatActivity(), AccountSheet.Listener {
         }
     }
 
-    private fun showActionsMenu() {
-        val popup = androidx.appcompat.widget.PopupMenu(this, binding.btnOverflow)
-        popup.menuInflater.inflate(R.menu.toolbar_menu, popup.menu)
-        popup.menu.findItem(R.id.menu_pause_all)?.isEnabled = hasPausable
-        popup.menu.findItem(R.id.menu_resume_all)?.isEnabled = hasResumable
-        popup.setOnMenuItemClickListener { item ->
-            when (item.itemId) {
-                R.id.menu_pause_all -> {
-                    viewModel.pauseAllDownloads()
-                    true
-                }
-                R.id.menu_resume_all -> {
-                    viewModel.resumeAllDownloads()
-                    true
-                }
-                R.id.menu_clear_all -> {
-                    showClearAllConfirmation()
-                    true
-                }
-                else -> false
-            }
-        }
-        popup.show()
-    }
-
-    private fun showClearAllConfirmation() {
+    /**
+     * Clear-all confirmation — public: the Downloads fragment's action row
+     * calls it (the clipboard dedupe wipe below is part of the flow).
+     */
+    fun showClearAllConfirmation() {
         androidx.appcompat.app.AlertDialog.Builder(this)
             .setTitle(R.string.clear_all_downloads)
             .setMessage(R.string.clear_all_confirm_message)
@@ -388,21 +358,6 @@ class MainActivity : AppCompatActivity(), AccountSheet.Listener {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
-    }
-
-    private fun collectDownloadsState() {
-        lifecycleScope.launch {
-            viewModel.downloads.collect { list ->
-                // Popup items are enabled/disabled from these flags each time
-                // the Downloads-tab overflow opens (was: menu item state).
-                hasPausable = list.any {
-                    it.status == DownloadStatus.DOWNLOADING || it.status == DownloadStatus.QUEUED
-                }
-                hasResumable = list.any {
-                    it.status == DownloadStatus.PAUSED || it.status == DownloadStatus.FAILED
-                }
-            }
-        }
     }
 
     private fun handleIncomingIntent(intent: Intent?) {

@@ -20,7 +20,9 @@
         android:clipToPadding="false"
         android:paddingBottom="100dp" />
 
-    <!-- Top-right overlay: overflow only on the Downloads tab, avatar always -->
+    <!-- Top-right overlay: the avatar (account entry, IA decision
+         2026-11-19). The former overflow menu moved into the Downloads
+         screen as a text action row (approved 2026-11-20). -->
     <LinearLayout
         android:id="@+id/topOverlay"
         android:layout_width="wrap_content"
@@ -31,21 +33,10 @@
         android:paddingTop="4dp"
         android:paddingEnd="10dp">
 
-        <ImageButton
-            android:id="@+id/btnOverflow"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/more_actions"
-            android:src="@drawable/ic_aurora_more_vert"
-            app:tint="?attr/colorOnSurface"
-            android:visibility="gone" />
-
         <ImageView
             android:id="@+id/ivAvatar"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:layout_marginStart="4dp"
             android:contentDescription="@string/account_avatar"
             android:scaleType="centerCrop" />
     </LinearLayout>
