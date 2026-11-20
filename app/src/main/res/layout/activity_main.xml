@@ -7,8 +7,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/mainRoot"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fitsSystemWindows="true">
+    android:layout_height="match_parent">
 
     <io.github.akarimarisa.tumblrdownloader.ui.aurora.AuroraBackgroundView
         android:layout_width="match_parent"
@@ -23,6 +22,7 @@
 
     <!-- Top-right overlay: overflow only on the Downloads tab, avatar always -->
     <LinearLayout
+        android:id="@+id/topOverlay"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="top|end"

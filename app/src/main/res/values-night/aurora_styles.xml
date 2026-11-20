@@ -1,11 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Dark-mode overrides for Theme.TumblrDownloader.Aurora.
-  Merged item-by-item over the base theme; everything not listed here
-  (colors, surfaces) already resolves through values-night/aurora_colors.xml.
+  Dark-mode override for Theme.TumblrDownloader.Aurora.
+
+  IMPORTANT: Android styles are NOT item-merged across configurations —
+  a style redefined in values-night REPLACES the base style wholesale at
+  night (feedback 2026-11-20: the 2-item version dropped statusBarColor
+  = transparent and windowBackground, leaving a solid #D0BCFF status
+  band). Every base item must therefore be repeated here.
 -->
 <resources>
     <style name="Theme.TumblrDownloader.Aurora" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/aurora_accent</item>
+        <item name="colorOnPrimary">@color/aurora_on_gradient</item>
+        <item name="colorPrimaryContainer">@color/aurora_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/aurora_on_primary_container</item>
+        <item name="colorSecondary">@color/aurora_gradient_end</item>
+        <item name="colorOnSecondary">@color/aurora_on_gradient</item>
+        <item name="colorSurface">@color/aurora_root</item>
+        <item name="colorOnSurface">@color/aurora_ink</item>
+        <item name="android:colorBackground">@color/aurora_root</item>
+
+        <item name="android:windowBackground">@color/aurora_root</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>

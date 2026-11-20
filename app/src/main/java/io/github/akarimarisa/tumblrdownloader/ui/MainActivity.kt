@@ -11,6 +11,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -115,6 +118,27 @@ class MainActivity : AppCompatActivity(), AccountSheet.Listener {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        // Edge-to-edge (feedback 2026-11-20): the aurora background runs
+        // under the status/navigation bars; content children receive the
+        // insets as margins instead of the root being padded.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.mainRoot) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val navBase = (12 * resources.displayMetrics.density).toInt()
+            fun setMargins(v: android.view.View, top: Int, bottom: Int) {
+                val lp = v.layoutParams as android.view.ViewGroup.MarginLayoutParams
+                if (lp.topMargin != top || lp.bottomMargin != bottom) {
+                    lp.topMargin = top
+                    lp.bottomMargin = bottom
+                    v.layoutParams = lp
+                }
+            }
+            setMargins(binding.viewPager, bars.top, bars.bottom)
+            setMargins(binding.bottomNav, 0, navBase + bars.bottom)
+            setMargins(binding.topOverlay, bars.top, 0)
+            insets
+        }
 
         // First-run onboarding
         if (!OnboardingActivity.isDone(this)) {

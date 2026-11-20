@@ -94,7 +94,7 @@
     <!-- Floating pill bottom navigation with active indicator -->
     <style name="Widget.TumblrDownloader.Aurora.NavigationBar" parent="Widget.Material3.BottomNavigationView">
         <item name="android:background">@drawable/aurora_nav_pill</item>
-        <item name="itemIconTint">@color/aurora_nav_item_tint</item>
+        <item name="itemIconTint">@color/aurora_nav_icon_tint</item>
         <item name="itemTextColor">@color/aurora_nav_item_tint</item>
         <item name="itemRippleColor">@color/aurora_primary_container</item>
         <item name="itemActiveIndicatorStyle">@style/Widget.TumblrDownloader.Aurora.NavigationBar.Indicator</item>

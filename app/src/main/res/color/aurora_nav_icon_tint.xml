@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bottom nav ICON tint: white when selected (sits on the indicator
+     pill — accent-on-pill had too little contrast, feedback 2026-11-20),
+     secondary otherwise. The LABEL uses aurora_nav_item_tint (accent). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/aurora_on_gradient" android:state_checked="true" />
+    <item android:color="@color/aurora_secondary" />
+</selector>
