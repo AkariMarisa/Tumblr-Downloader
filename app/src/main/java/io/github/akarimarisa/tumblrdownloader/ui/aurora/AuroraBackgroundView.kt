@@ -16,16 +16,13 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * The Aurora Glass screen background: solid root color + two soft radial
- * blobs (violet top-right, pink bottom-left) drawn to the exact fractions
- * of the design mockups (docs/design/svg/, 312×692 reference screen).
+ * The Aurora Glass screen background — a slow lava lamp (feedback round
+ * 2026-11-20b): four blobs (violet, pink, blue, magenta) roam the whole
+ * screen on quasi-periodic elliptical paths while gently breathing
+ * (±10 % radius), driven by one 42 s ValueAnimator.
  *
- * The blobs morph slowly (feedback 2026-11-20): a 26 s looping ValueAnimator
- * translates each shader matrix by a few percent of the screen — no shader
- * is ever re-allocated (matrix-only, GC-free) and the loop runs only while
- * the window is visible.
- *
- * Not referenced by any layout until the Phase 1 atomic switch.
+ * Only shader matrices change per frame — zero allocation — and the loop
+ * runs exclusively while the window is visible.
  */
 class AuroraBackgroundView @JvmOverloads constructor(
     context: Context,
@@ -33,21 +30,52 @@ class AuroraBackgroundView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
 
-    private val rootColor = context.getColor(R.color.aurora_root)
-    private val violetInner = context.getColor(R.color.aurora_blob_violet_inner)
-    private val violetOuter = context.getColor(R.color.aurora_blob_violet_outer)
-    private val pinkInner = context.getColor(R.color.aurora_blob_pink_inner)
-    private val pinkOuter = context.getColor(R.color.aurora_blob_pink_outer)
+    /** One roaming blob: fixed shader, animated matrix. */
+    private class Blob(
+        val inner: Int,
+        val outer: Int,
+        /** base center as a fraction of width/height */
+        val baseX: Float,
+        val baseY: Float,
+        /** drift amplitude as a fraction of width/height */
+        val ax: Float,
+        val ay: Float,
+        /** motion phase offset + per-axis speed (different ⇒ open path) */
+        val phase: Float,
+        val sx: Float,
+        val sy: Float
+    ) {
+        var shader: RadialGradient? = null
+        val matrix = Matrix()
+        var cx = 0f
+        var cy = 0f
+    }
 
+    private val rootColor = context.getColor(R.color.aurora_root)
     private val blobPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private var violetShader: RadialGradient? = null
-    private var pinkShader: RadialGradient? = null
-    private val violetMatrix = Matrix()
-    private val pinkMatrix = Matrix()
-    private var violetAmpX = 0f
-    private var violetAmpY = 0f
-    private var pinkAmpX = 0f
-    private var pinkAmpY = 0f
+    private val blobs = listOf(
+        Blob(
+            context.getColor(R.color.aurora_blob_violet_inner),
+            context.getColor(R.color.aurora_blob_violet_outer),
+            0.70f, 0.24f, 0.26f, 0.22f, 0.0f, 1.00f, 1.31f
+        ),
+        Blob(
+            context.getColor(R.color.aurora_blob_pink_inner),
+            context.getColor(R.color.aurora_blob_pink_outer),
+            0.26f, 0.76f, 0.28f, 0.24f, 1.6f, 0.83f, 1.00f
+        ),
+        Blob(
+            context.getColor(R.color.aurora_blob_blue_inner),
+            context.getColor(R.color.aurora_blob_blue_outer),
+            0.60f, 0.66f, 0.30f, 0.26f, 3.1f, 1.17f, 0.90f
+        ),
+        Blob(
+            context.getColor(R.color.aurora_blob_magenta_inner),
+            context.getColor(R.color.aurora_blob_magenta_outer),
+            0.38f, 0.34f, 0.27f, 0.25f, 4.6f, 0.95f, 1.20f
+        )
+    )
+    private var radius = 0f
 
     private var morph: ValueAnimator? = null
 
@@ -69,43 +97,40 @@ class AuroraBackgroundView @JvmOverloads constructor(
         if (width == 0 || height == 0) return
         val w = width.toFloat()
         val h = height.toFloat()
-        // Mockup blobs: r=228 of a 312-wide screen (×1.05 in dark),
-        // centers at (300,42) and (10,702).
-        val radius = w * (if (isDark) 0.7665f else 0.73f)
-        violetShader = RadialGradient(
-            w * 0.9615f, h * 0.0607f, radius,
-            intArrayOf(violetInner, violetOuter, Color.TRANSPARENT),
-            floatArrayOf(0f, 0.45f, 1f),
-            Shader.TileMode.CLAMP
-        )
-        pinkShader = RadialGradient(
-            w * 0.032f, h * 1.0145f, radius,
-            intArrayOf(pinkInner, pinkOuter, Color.TRANSPARENT),
-            floatArrayOf(0f, 0.45f, 1f),
-            Shader.TileMode.CLAMP
-        )
-        // Drift amplitude: a few percent of the screen (≈14dp / 8dp on a
-        // 360dp-wide device) — perceptible movement without leaving the corner.
-        violetAmpX = w * 0.040f
-        violetAmpY = h * 0.012f
-        pinkAmpX = w * 0.032f
-        pinkAmpY = h * 0.010f
-        violetShader?.setLocalMatrix(violetMatrix)
-        pinkShader?.setLocalMatrix(pinkMatrix)
+        // Mockup proportion: r = 0.73 × width (×1.05 in dark).
+        radius = w * (if (isDark) 0.7665f else 0.73f)
+        for (b in blobs) {
+            b.cx = w * b.baseX
+            b.cy = h * b.baseY
+            b.shader = RadialGradient(
+                b.cx, b.cy, radius,
+                intArrayOf(b.inner, b.outer, Color.TRANSPARENT),
+                floatArrayOf(0f, 0.45f, 1f),
+                Shader.TileMode.CLAMP
+            )
+            b.shader?.setLocalMatrix(b.matrix)
+        }
     }
 
-    private fun applyPhase(phase: Float) {
-        violetMatrix.setTranslate(sin(phase) * violetAmpX, cos(phase) * violetAmpY)
-        violetShader?.setLocalMatrix(violetMatrix)
-        pinkMatrix.setTranslate(cos(phase) * pinkAmpX, -sin(phase) * pinkAmpY)
-        pinkShader?.setLocalMatrix(pinkMatrix)
+    private fun applyPhase(p: Float) {
+        val w = width.toFloat()
+        val h = height.toFloat()
+        for (b in blobs) {
+            val dx = sin(p * b.sx + b.phase) * b.ax * w
+            val dy = cos(p * b.sy + b.phase) * b.ay * h
+            val breathe = 1f + 0.10f * sin(p * 0.7f * b.sx + b.phase * 1.7f)
+            b.matrix.reset()
+            b.matrix.setScale(breathe, breathe, b.cx, b.cy)
+            b.matrix.postTranslate(dx, dy)
+            b.shader?.setLocalMatrix(b.matrix)
+        }
         invalidate()
     }
 
     private fun startMorph() {
         if (morph != null) return
         morph = ValueAnimator.ofFloat(0f, (2.0 * Math.PI).toFloat()).apply {
-            duration = 26_000L
+            duration = 42_000L
             repeatCount = ValueAnimator.INFINITE
             addUpdateListener { applyPhase(it.animatedValue as Float) }
         }.also { it.start() }
@@ -130,12 +155,9 @@ class AuroraBackgroundView @JvmOverloads constructor(
         canvas.drawColor(rootColor)
         val w = width.toFloat()
         val h = height.toFloat()
-        violetShader?.let {
-            blobPaint.shader = it
-            canvas.drawRect(0f, 0f, w, h, blobPaint)
-        }
-        pinkShader?.let {
-            blobPaint.shader = it
+        for (b in blobs) {
+            val s = b.shader ?: continue
+            blobPaint.shader = s
             canvas.drawRect(0f, 0f, w, h, blobPaint)
         }
     }

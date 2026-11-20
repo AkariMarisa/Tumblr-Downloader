@@ -44,13 +44,18 @@
     <color name="aurora_scrim">#A6EFE9F7</color>
 
     <!-- Aurora blobs: radial gradient paint, alpha handled per stop.
-         inner = circle center (~36%/28% alpha), mid = 45% radius falloff -->
+         inner = circle center (~36%/28% alpha), mid = 45% radius falloff.
+         blue/magenta join for the lava-lamp roam (feedback 2026-11-20b). -->
     <color name="aurora_blob_violet">#FF8B5CF6</color>
     <color name="aurora_blob_pink">#FFFF5C8A</color>
     <color name="aurora_blob_violet_inner">#5C8B5CF6</color>
     <color name="aurora_blob_violet_outer">#248B5CF6</color>
     <color name="aurora_blob_pink_inner">#47FF5C8A</color>
     <color name="aurora_blob_pink_outer">#21FF5C8A</color>
+    <color name="aurora_blob_blue_inner">#4D5B8CF5</color>
+    <color name="aurora_blob_blue_outer">#1F5B8CF5</color>
+    <color name="aurora_blob_magenta_inner">#4DC94ED9</color>
+    <color name="aurora_blob_magenta_outer">#1FC94ED9</color>
 
     <!-- Mid blend of the gradient (switch-on track, nav active indicator —
          places where a ColorStateList cannot carry a gradient) -->

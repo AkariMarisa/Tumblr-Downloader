@@ -137,7 +137,11 @@ class MainActivity : AppCompatActivity(), AccountSheet.Listener {
             setMargins(binding.viewPager, bars.top, bars.bottom)
             setMargins(binding.bottomNav, 0, navBase + bars.bottom)
             setMargins(binding.topOverlay, bars.top, 0)
-            insets
+            // Consume: insets were already distributed as margins above.
+            // Letting them propagate gave BottomNavigationView a second
+            // copy as internal bottom padding (oversized pill, feedback
+            // 2026-11-20b).
+            WindowInsetsCompat.CONSUMED
         }
 
         // First-run onboarding

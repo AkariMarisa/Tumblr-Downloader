@@ -29,6 +29,9 @@
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
+        <!-- System scrim behind the 3-button keys painted the nav strip
+             opaque white on light themes (feedback 2026-11-20b) -->
+        <item name="android:enforceNavigationBarContrast">false</item>
     </style>
 
     <!-- ============ Shape language (rounded family, from mockups) ============ -->
