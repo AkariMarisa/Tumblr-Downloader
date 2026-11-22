@@ -1,25 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sub-page CLOSE exit (back): the current screen falls away like a
-     droplet dropping off the surface. -->
+<!-- Sub-page CLOSE exit (current screen): no-op with duration — the page
+     itself is being collapsed into a drop by WaterMotion; sliding/fading
+     the window on top of that would fight it. -->
 <set xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <translate
-        android:duration="280"
-        android:fromYDelta="0"
-        android:interpolator="@android:interpolator/fast_out_linear_in"
-        android:toYDelta="30%p" />
-
-    <scale
-        android:duration="280"
-        android:fromXScale="1.0"
-        android:fromYScale="1.0"
-        android:pivotX="50%"
-        android:pivotY="50%"
-        android:toXScale="0.95"
-        android:toYScale="0.95" />
-
     <alpha
-        android:duration="240"
+        android:duration="300"
         android:fromAlpha="1.0"
-        android:toAlpha="0.0" />
+        android:toAlpha="1.0" />
 </set>

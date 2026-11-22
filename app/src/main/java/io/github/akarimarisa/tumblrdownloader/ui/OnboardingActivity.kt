@@ -54,12 +54,21 @@ class OnboardingActivity : AppCompatActivity() {
         super.attachBaseContext(LocaleHelper.applyToContext(newBase))
     }
 
+
+    // Water back: the reveal circle collapses into a drop, then finish
+    // (mirror of the open reveal; WaterMotion drives the second pass).
+    override fun finish() {
+        if (WaterMotion.maybeCollapse(this)) return
+        super.finish()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)
         // Water: circular reveal on open (drop on surface), skip on recreate.
         WaterMotion.revealOnOpen(this, savedInstanceState)
+
 
         pages = listOf(
             OnboardingPage("📋", getString(R.string.onboarding_title_1), getString(R.string.onboarding_desc_1)),

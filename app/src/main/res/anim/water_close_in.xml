@@ -1,19 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sub-page CLOSE enter (previous screen revealed): it rises back up
-     to the water surface. -->
+<!-- Sub-page CLOSE enter (previous screen): no-op with duration — the
+     back effect is WaterMotion's circular collapse (the previous screen
+     simply stands behind the shrinking circle). Duration keeps the
+     window transition alive until the collapse (300 ms) finishes. -->
 <set xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <scale
-        android:duration="260"
-        android:fromXScale="0.985"
-        android:fromYScale="0.985"
-        android:pivotX="50%"
-        android:pivotY="50%"
-        android:toXScale="1.0"
-        android:toYScale="1.0" />
-
     <alpha
-        android:duration="260"
-        android:fromAlpha="0.85"
+        android:duration="300"
+        android:fromAlpha="1.0"
         android:toAlpha="1.0" />
 </set>

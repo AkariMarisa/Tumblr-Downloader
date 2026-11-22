@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bottom nav item tint: accent when selected, secondary otherwise. -->
+<!-- Bottom nav LABEL tint: white when selected — the highlight now
+     covers icon + label (2026-11-22), so the label sits ON the gradient
+     droplet; secondary grey otherwise. Icons use aurora_nav_icon_tint. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="@color/aurora_accent" android:state_checked="true" />
+    <item android:color="@color/aurora_on_gradient" android:state_checked="true" />
     <item android:color="@color/aurora_secondary" />
 </selector>

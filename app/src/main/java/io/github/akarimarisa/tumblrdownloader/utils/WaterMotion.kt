@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.ViewAnimationUtils
 import android.view.ViewTreeObserver
+import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import androidx.core.content.ContextCompat
 import io.github.akarimarisa.tumblrdownloader.R
@@ -28,6 +29,61 @@ import kotlin.math.max
  * Skipped on recreation (rotation) — content shows normally then.
  */
 object WaterMotion {
+
+    /** At most one collapse at a time (main thread only). */
+    private var collapsing: Activity? = null
+
+    /**
+     * Back / finish = the reveal circle collapses back into a drop, then
+     * the activity finishes — the mirror of [revealOnOpen] (water returns
+     * to the surface). The classic AOSP back (previous screen slides in
+     * from the left while this one slides out right with a fade) was the
+     * alternative; chosen here for symmetry with the circular open.
+     *
+     * Return semantics for the caller's `finish()` override:
+     *  - true  → animation started (or this is the post-animation re-entry
+     *            that has now been cleared); caller finishes only when the
+     *            second condition below applies.
+     *  - false → finish immediately (no view, zero size, another collapse
+     *            running, or the post-animation pass).
+     */
+    fun maybeCollapse(activity: Activity): Boolean {
+        if (collapsing === activity) {
+            // Second pass from onAnimationEnd -> really finish now.
+            collapsing = null
+            return false
+        }
+        if (collapsing != null) return false
+        val content = activity.findViewById<View>(android.R.id.content) ?: return false
+        if (!content.isAttachedToWindow || content.width == 0 || content.height == 0) return false
+
+        collapsing = activity
+        // Keep the window's aurora_root background (NOT transparent): the
+        // previous activity's surface may already be released during a
+        // finish, which made the area outside the circle black in testing.
+        // With an opaque root the page melts into a same-coloured surface.
+        val cx = content.width / 2
+        val cy = content.height / 2
+        val start = hypot(
+            max(cx, content.width - cx).toFloat(),
+            max(cy, content.height - cy).toFloat()
+        )
+        ViewAnimationUtils.createCircularReveal(content, cx, cy, start, 0f).apply {
+            duration = 300L
+            interpolator = AccelerateInterpolator(1.1f)
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    // The reveal clip resets when the animator ends (the
+                    // page flashed back fully visible in testing) — hide
+                    // content before finishing so only the root shows.
+                    content.visibility = View.INVISIBLE
+                    activity.finish()   // re-enters the override -> clears flag -> super.finish()
+                }
+            })
+            start()
+        }
+        return true
+    }
 
     fun revealOnOpen(activity: Activity, savedInstanceState: Bundle?) {
         if (savedInstanceState != null) return
