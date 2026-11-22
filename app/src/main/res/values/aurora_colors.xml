@@ -1,26 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Aurora Glass design tokens — LIGHT (default).
-  Source of truth: docs/design/README.md (SVG mockups draw these exact values).
-  All names are prefixed `aurora_` so nothing can collide with legacy palette,
-  and nothing outside this file references them until the Phase 1 atomic switch.
+
+  Palette v2 (2026-11-22, user feedback: the pink/violet pair read as
+  Instagram, not Tumblr). Grounded in Tumblr's official brand colors
+  (Midnight #001935, Dodger Blue #00B8FF, cornflower #7C5CFF) plus the
+  legacy Material palette this app shipped with until 1.0.8
+  (purple #6200EE, teal #03DAC5 — teal_700 carries the text-accent role).
+
+  All names are prefixed `aurora_` so nothing collides with the legacy
+  palette, and nothing outside these files references them until the
+  Phase 1 atomic switch.
 -->
 <resources>
-    <!-- Gradient accent: the one brand gradient, used for buttons / progress /
-         active pills / selected checkmarks -->
-    <color name="aurora_gradient_start">#FFFF5C8A</color>
-    <color name="aurora_gradient_end">#FF8B5CF6</color>
+    <!-- Gradient accent: Midnight navy -> Dodger blue; the one brand
+         gradient for buttons / progress / active pills / checkmarks -->
+    <color name="aurora_gradient_start">#FF001935</color>
+    <color name="aurora_gradient_end">#FF00B8FF</color>
 
-    <!-- Text roles -->
-    <color name="aurora_ink">#FF1D1B20</color>
-    <color name="aurora_secondary">#FF9A939E</color>
-    <color name="aurora_body">#FF5F5866</color>
-    <color name="aurora_soft">#FFA79FB5</color>
-    <color name="aurora_hint">#FF8A8490</color>
+    <!-- Text roles (cool slate greys — no more warm pink cast) -->
+    <color name="aurora_ink">#FF1D2733</color>
+    <color name="aurora_secondary">#FF7E8899</color>
+    <color name="aurora_body">#FF56617A</color>
+    <color name="aurora_soft">#FF9BA7BC</color>
+    <color name="aurora_hint">#FF828EA3</color>
     <color name="aurora_on_gradient">#FFFFFFFF</color>
 
-    <!-- Accent / status -->
-    <color name="aurora_accent">#FFB02E5C</color>
+    <!-- Accent / status. Accent = the legacy teal (readable on white),
+         reserved for links, active labels and floating labels. -->
+    <color name="aurora_accent">#FF018786</color>
     <color name="aurora_success">#FF1B7A3F</color>
 
     <!-- Surfaces (alpha baked in; values-night overrides with dark glass) -->
@@ -29,35 +37,33 @@
     <color name="aurora_glass_fill_card">#C7FFFFFF</color>
     <color name="aurora_glass_fill_strong">#FBFFFFFF</color>
     <color name="aurora_glass_fill_nav">#E0FFFFFF</color>
-    <color name="aurora_glass_stroke">#FFE7E0EF</color>
+    <color name="aurora_glass_stroke">#FFDFE6EF</color>
 
-    <!-- Tonal container (chips, tonal buttons) -->
-    <color name="aurora_primary_container">#FFFCE7EF</color>
-    <color name="aurora_on_primary_container">#FFB02E5C</color>
+    <!-- Tonal container (chips, tonal buttons): Dodger-tinted -->
+    <color name="aurora_primary_container">#FFD8ECFB</color>
+    <color name="aurora_on_primary_container">#FF00578A</color>
 
-    <!-- Tracks (progress / slider / switch off) -->
-    <color name="aurora_track">#FFEDE7F3</color>
-    <color name="aurora_track_strong">#FFE4DEEC</color>
-    <color name="aurora_switch_off">#FFD9D3E2</color>
+    <!-- Tracks (progress / slider / switch off): slate-tinted -->
+    <color name="aurora_track">#FFE6EBF2</color>
+    <color name="aurora_track_strong">#FFDDE4EE</color>
+    <color name="aurora_switch_off">#FFCBD5E1</color>
 
-    <!-- Scrim behind bottom sheets / dialogs (mockups: 0.64 veil) -->
-    <color name="aurora_scrim">#A6EFE9F7</color>
+    <!-- Scrim behind bottom sheets / dialogs -->
+    <color name="aurora_scrim">#A6E9EEF7</color>
 
-    <!-- Aurora blobs: radial gradient paint, alpha handled per stop.
-         inner = circle center (~36%/28% alpha), mid = 45% radius falloff.
-         blue/magenta join for the lava-lamp roam (feedback 2026-11-20b). -->
-    <color name="aurora_blob_violet">#FF8B5CF6</color>
-    <color name="aurora_blob_pink">#FFFF5C8A</color>
-    <color name="aurora_blob_violet_inner">#5C8B5CF6</color>
-    <color name="aurora_blob_violet_outer">#248B5CF6</color>
-    <color name="aurora_blob_pink_inner">#47FF5C8A</color>
-    <color name="aurora_blob_pink_outer">#21FF5C8A</color>
-    <color name="aurora_blob_blue_inner">#4D5B8CF5</color>
-    <color name="aurora_blob_blue_outer">#1F5B8CF5</color>
-    <color name="aurora_blob_magenta_inner">#4DC94ED9</color>
-    <color name="aurora_blob_magenta_outer">#1FC94ED9</color>
+    <!-- Aurora blobs (4, lava lamp): cornflower, dodger, legacy teal,
+         legacy purple. inner = circle center, outer = 45% falloff. -->
+    <color name="aurora_blob_cornflower_inner">#5C7C5CFF</color>
+    <color name="aurora_blob_cornflower_outer">#247C5CFF</color>
+    <color name="aurora_blob_dodger_inner">#4D00B8FF</color>
+    <color name="aurora_blob_dodger_outer">#1F00B8FF</color>
+    <color name="aurora_blob_teal_inner">#4703DAC5</color>
+    <color name="aurora_blob_teal_outer">#2103DAC5</color>
+    <color name="aurora_blob_purple_inner">#5C6200EE</color>
+    <color name="aurora_blob_purple_outer">#246200EE</color>
 
-    <!-- Mid blend of the gradient (switch-on track, nav active indicator —
-         places where a ColorStateList cannot carry a gradient) -->
-    <color name="aurora_gradient_mid">#FFC55CBF</color>
+    <!-- Mid blend of the gradient (switch-on track, nav active
+         indicator — places where a ColorStateList cannot carry a
+         gradient). White icon on #00689A = 5.4:1. -->
+    <color name="aurora_gradient_mid">#FF00689A</color>
 </resources>

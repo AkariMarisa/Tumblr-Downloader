@@ -20,17 +20,25 @@ For a single-image overview of every artboard, see **[overview.png](overview.png
 
 ## 设计 Token / Design tokens
 
-| Token | 值 |
+> **Palette v2（2026-11-22）**：应反馈（粉紫渐变「像 Instagram」）改为
+> **Tumblr 官方色 + 老界面遗产**：Midnight `#001935` → Dodger `#00B8FF`
+> 主渐变、teal `#018786`（老界面）承担文字强调色、暗底 `#001935`、
+> 四光斑 = 矢车菊蓝 `#7C5CFF` + Dodger + 老青 `#03DAC5` + 老紫 `#6200EE`。
+> ⚠️ 下表与 `svg/`、`png/`、`overview.png` 中的稿子仍是 **palette v1（粉紫）**，
+> 待新色板定稿后重跑生成器刷新。
+
+| Token | 值（v2） |
 |---|---|
-| 渐变主色 Gradient | `#FF5C8A → #8B5CF6`（按钮 / 进度 / 激活态 / 选中勾） |
-| 墨色 Ink | `#1D1B20` (light) / `#EDEEF2` (dark) |
-| 次级文字 Secondary | `#9A939E` (light) / `#6E7486` (dark) |
-| 玻璃浮卡 Glass panel | light: 白 72~98% + `#E7E0EF` 发丝边 + 软阴影；dark: 白 7~14% + `rgba(255,255,255,.14)` 亮边 |
-| 柔光斑 Aurora blobs | 紫 `#8B5CF6`（右上）/ 粉 `#FF5C8A`（左下），4-stop 径向渐变平滑衰减 |
-| 强调/链接 Accent | `#B02E5C` (light) / `#FF8FAC` (dark) |
-| 成功 / 状态 | 绿 `DONE`；进度态用渐变 + 数字 |
+| 渐变主色 Gradient | `#001935 → #00B8FF`（Midnight → Dodger Blue） |
+| 强调 Accent（链接/激活标签） | `#018786` (light) / `#45D0BE` (dark) —— 老界面 teal |
+| 墨色 Ink | `#1D2733` (light) / `#E9F0F7` (dark)，冷灰系次级文字 |
+| 暗色根 Root (night) | `#001935` Midnight（Tumblr 官方深底） |
+| 玻璃浮卡 Glass panel | light: 白 72~98% + `#DFE6EF` 发丝边 + 软阴影；dark: 白 7~14% + `rgba(255,255,255,.14)` 亮边 |
+| 柔光斑 Aurora blobs | `#7C5CFF` 矢车菊蓝 / `#00B8FF` Dodger / `#03DAC5` 老青 / `#6200EE` 老紫 |
+| 指示器/开关中点 Mid | `#00689A`（白图标 5.4:1） |
+| 成功 Success | 绿 `DONE`；进度态用渐变 + 数字 |
 | 圆角 Shape | 手机屏 33 / 浮卡 16~28 / 按钮胶囊 999 |
-| 字体 Type | 标题 800 字重；数据（大小、百分比、版本）等宽字体 |
+| 字体 Type | 标题 800 字重；数据等宽字体 |
 
 坐标即 dp：所有 SVG 按 312×692 屏幕坐标绘制，可直接对照翻译为 XML 布局。
 

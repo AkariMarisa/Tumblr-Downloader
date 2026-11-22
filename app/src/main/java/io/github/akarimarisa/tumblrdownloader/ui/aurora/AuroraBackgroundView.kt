@@ -53,25 +53,28 @@ class AuroraBackgroundView @JvmOverloads constructor(
 
     private val rootColor = context.getColor(R.color.aurora_root)
     private val blobPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    // Palette v2 (2026-11-22): Tumblr official cornflower + Dodger blue
+    // with the legacy Material teal and purple — the pink/violet pair
+    // read as Instagram, not Tumblr.
     private val blobs = listOf(
         Blob(
-            context.getColor(R.color.aurora_blob_violet_inner),
-            context.getColor(R.color.aurora_blob_violet_outer),
+            context.getColor(R.color.aurora_blob_cornflower_inner),
+            context.getColor(R.color.aurora_blob_cornflower_outer),
             0.70f, 0.24f, 0.26f, 0.22f, 0.0f, 1.00f, 1.31f
         ),
         Blob(
-            context.getColor(R.color.aurora_blob_pink_inner),
-            context.getColor(R.color.aurora_blob_pink_outer),
+            context.getColor(R.color.aurora_blob_dodger_inner),
+            context.getColor(R.color.aurora_blob_dodger_outer),
             0.26f, 0.76f, 0.28f, 0.24f, 1.6f, 0.83f, 1.00f
         ),
         Blob(
-            context.getColor(R.color.aurora_blob_blue_inner),
-            context.getColor(R.color.aurora_blob_blue_outer),
+            context.getColor(R.color.aurora_blob_teal_inner),
+            context.getColor(R.color.aurora_blob_teal_outer),
             0.60f, 0.66f, 0.30f, 0.26f, 3.1f, 1.17f, 0.90f
         ),
         Blob(
-            context.getColor(R.color.aurora_blob_magenta_inner),
-            context.getColor(R.color.aurora_blob_magenta_outer),
+            context.getColor(R.color.aurora_blob_purple_inner),
+            context.getColor(R.color.aurora_blob_purple_outer),
             0.38f, 0.34f, 0.27f, 0.25f, 4.6f, 0.95f, 1.20f
         )
     )
