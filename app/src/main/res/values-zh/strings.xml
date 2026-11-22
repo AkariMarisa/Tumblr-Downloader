@@ -274,4 +274,6 @@
     <!-- Aurora account sheet & top overlay -->
     <string name="account_login">登录 Tumblr</string>
     <string name="account_avatar">账号</string>
+    <!-- Queue action row buttons (mockup s3: glass pill + icon + label) -->
+    <string name="queue_action_clear">清空已完成</string>
 </resources>

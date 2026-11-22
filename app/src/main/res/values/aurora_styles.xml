@@ -94,6 +94,17 @@
         <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.TumblrDownloader.Aurora.Pill</item>
     </style>
 
+    <!-- Queue action pill (mockup s3): glass fill + stroke, ink/soft
+         text state list so disabled actions read clearly. -->
+    <style name="Widget.TumblrDownloader.Aurora.Button.Glass" parent="Widget.Material3.Button">
+        <item name="android:background">@drawable/aurora_btn_glass</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:textColor">@color/aurora_btn_text</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="elevation">0dp</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.TumblrDownloader.Aurora.Pill</item>
+    </style>
+
     <!-- Floating pill bottom navigation with active indicator -->
     <style name="Widget.TumblrDownloader.Aurora.NavigationBar" parent="Widget.Material3.BottomNavigationView">
         <item name="android:background">@drawable/aurora_nav_pill</item>

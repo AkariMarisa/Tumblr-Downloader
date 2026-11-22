@@ -283,4 +283,6 @@
     <!-- Aurora account sheet & top overlay -->
     <string name="account_login">Log in to Tumblr</string>
     <string name="account_avatar">Account</string>
+    <!-- Queue action row buttons (mockup s3: glass pill + icon + label) -->
+    <string name="queue_action_clear">Clear finished</string>
 </resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Queue action button text/icon: ink when enabled, soft grey when
+     disabled — so the empty-list state reads unambiguously
+     (feedback 2026-11-22). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/aurora_soft" android:state_enabled="false" />
+    <item android:color="@color/aurora_ink" />
+</selector>

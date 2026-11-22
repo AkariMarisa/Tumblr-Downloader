@@ -24,48 +24,58 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Queue-wide actions (was: toolbar overflow menu) -->
+    <!-- Queue-wide actions (was: toolbar overflow menu) — mockup s3 style:
+         glass pills with icon + label; clear enabled only when completed
+         history exists (feedback 2026-11-22). -->
     <LinearLayout
         android:id="@+id/actionRow"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="6dp"
         android:orientation="horizontal"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvHeadline">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPauseAll"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+            style="@style/Widget.TumblrDownloader.Aurora.Button.Glass"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="0dp"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:layout_height="44dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
             android:text="@string/pause_all"
-            android:textSize="13sp" />
+            android:textSize="12sp"
+            app:icon="@drawable/ic_aurora_pause"
+            app:iconSize="16dp"
+            app:iconTint="@color/aurora_btn_text" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnResumeAll"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+            style="@style/Widget.TumblrDownloader.Aurora.Button.Glass"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="0dp"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
             android:text="@string/resume_all"
-            android:textSize="13sp" />
+            android:textSize="12sp"
+            app:icon="@drawable/ic_aurora_play"
+            app:iconSize="16dp"
+            app:iconTint="@color/aurora_btn_text" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnClearAll"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+            style="@style/Widget.TumblrDownloader.Aurora.Button.Glass"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="0dp"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:text="@string/clear_all_downloads"
-            android:textSize="13sp" />
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="@string/queue_action_clear"
+            android:textSize="12sp"
+            app:icon="@drawable/ic_aurora_close"
+            app:iconSize="16dp"
+            app:iconTint="@color/aurora_btn_text" />
     </LinearLayout>
 
     <TextView

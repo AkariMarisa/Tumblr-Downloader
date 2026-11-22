@@ -110,12 +110,20 @@ class DownloadsFragment : Fragment() {
                     val visible = list.filter { it.batchId == null }
                     standaloneEmpty = visible.isEmpty()
                     adapter.submitList(visible)
-                    // Action-row enable states (was: toolbar menu items)
+                    // Action-row enable states (was: toolbar menu items).
+                    // Clear only does something when completed history
+                    // exists — the confirm dialog removes completed rows
+                    // only (feedback 2026-11-22: it used to stay clickable
+                    // on an empty list, a leftover from the toolbar menu
+                    // which never had this guard).
                     binding.btnPauseAll.isEnabled = list.any {
                         it.status == DownloadStatus.DOWNLOADING || it.status == DownloadStatus.QUEUED
                     }
                     binding.btnResumeAll.isEnabled = list.any {
                         it.status == DownloadStatus.PAUSED || it.status == DownloadStatus.FAILED
+                    }
+                    binding.btnClearAll.isEnabled = visible.any {
+                        it.status == DownloadStatus.COMPLETED
                     }
                     updateEmptyState()
                 }
