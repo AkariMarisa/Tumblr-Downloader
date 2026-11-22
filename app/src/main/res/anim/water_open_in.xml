@@ -1,25 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sub-page ENTER (push): the new screen drops in from above and
-     bounces into place — a droplet landing on water. -->
-<set xmlns:android="http://schemas.android.com/apk/res/android"
-    android:interpolator="@interpolator/water_overshoot">
-
-    <translate
-        android:duration="340"
-        android:fromYDelta="-26%p"
-        android:toYDelta="0" />
-
-    <scale
-        android:duration="340"
-        android:fromXScale="0.95"
-        android:fromYScale="0.95"
-        android:pivotX="50%"
-        android:pivotY="50%"
-        android:toXScale="1.0"
-        android:toYScale="1.0" />
-
+<!-- Sub-page OPEN enter: intentionally a no-op with duration — the page
+     opens via WaterMotion.revealOnOpen (circular reveal, water drop on
+     surface); this anim only keeps the window transition alive so the
+     previous screen stays visible outside the expanding circle.
+     The old translate/scale version read as a stock Android transition. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android">
     <alpha
-        android:duration="200"
-        android:fromAlpha="0.0"
+        android:duration="420"
+        android:fromAlpha="1.0"
         android:toAlpha="1.0" />
 </set>

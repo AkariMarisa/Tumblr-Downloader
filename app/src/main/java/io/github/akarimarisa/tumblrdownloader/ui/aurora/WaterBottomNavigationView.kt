@@ -1,29 +1,35 @@
 package io.github.akarimarisa.tumblrdownloader.ui.aurora
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.animation.LinearInterpolator
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import io.github.akarimarisa.tumblrdownloader.R
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.max
 import kotlin.math.sin
 
 /**
- * Bottom navigation whose active indicator behaves like a leaping water
- * droplet (fluid pass, 2026-11-22): on a tab change the pill flies to the
- * target item along a parabolic arc, stretches along the flight, then
- * lands with two expanding splash rings before settling.
+ * Bottom navigation whose active indicator squeezes to its target like a
+ * drop of liquid (fluid pass v2, 2026-11-22 — user feedback killed the
+ * arc jump as "too hard").
  *
- * Drawn in [onDraw] — after the nav background, before the item children —
- * so the pill sits between the bar and its icons. The Material active
- * indicator is made transparent in the theme so ours is the only one.
+ * Two-edge elastic morph, following Google's own
+ * `ElasticTabIndicatorInterpolator` and the Fluid Tab Bar pattern:
+ * the pill's leading edge eases out (sine) while the trailing edge lags
+ * (sine-in), so the pill stretches from its old slot toward the new one
+ * and settles round on arrival; stretched, it thins by up to 14 % the way
+ * a real drop does. No hop, no splash — the stretch IS the motion.
+ *
+ * Drawn in [onDraw] (after the bar background, before the item children)
+ * so the pill sits between the bar and its icons; the Material active
+ * indicator is transparent in the theme so ours is the only one.
  */
 class WaterBottomNavigationView @JvmOverloads constructor(
     context: Context,
@@ -37,26 +43,23 @@ class WaterBottomNavigationView @JvmOverloads constructor(
     private val pillW = dp(52f)
     private val pillH = dp(32f)
     private val pillCy = dp(28f)
-    // The view hard-clips onDraw to its bounds: the leap must keep the
-    // pill fully inside (top edge = pillCy - arc - halfStretchedPill).
-    private val arcHeight = dp(12f)
 
-    private var fromCx = 0f
-    private var toCx = 0f
+    // Current drawn edges (absolute x).
+    private var leftX = 0f
+    private var rightX = 0f
+    // Morph endpoints.
+    private var fromLeft = 0f
+    private var fromRight = 0f
+    private var toLeft = 0f
+    private var toRight = 0f
+
     private var currentIndex = 0
-    private var flightT = 1f       // 1 = landed/idle
-    private var splashT = 1f       // 1 = splash finished/idle
-
-    private var flight: ValueAnimator? = null
-    private var splash: ValueAnimator? = null
+    private var morphT = 1f          // 1 = settled/idle
+    private var morph: ValueAnimator? = null
 
     private val pillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val splashPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = dp(2f)
-        strokeCap = Paint.Cap.ROUND
-    }
-    private val clipPath = Path()
+    private var shaderLeft = Float.NaN
+    private var shaderRight = Float.NaN
 
     init {
         setWillNotDraw(false)
@@ -64,15 +67,13 @@ class WaterBottomNavigationView @JvmOverloads constructor(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        pillPaint.shader = LinearGradient(
-            -pillW / 2f, 0f, pillW / 2f, 0f,
-            context.getColor(R.color.aurora_gradient_start),
-            context.getColor(R.color.aurora_gradient_end),
-            Shader.TileMode.CLAMP
-        )
-        // Land the indicator without animation at the current item.
-        fromCx = cxOf(currentIndex)
-        toCx = fromCx
+        val c = cxOf(currentIndex)
+        leftX = c - pillW / 2f
+        rightX = c + pillW / 2f
+        fromLeft = leftX
+        fromRight = rightX
+        toLeft = leftX
+        toRight = rightX
     }
 
     private fun cxOf(index: Int): Float {
@@ -81,111 +82,102 @@ class WaterBottomNavigationView @JvmOverloads constructor(
         return itemW * (index + 0.5f)
     }
 
-    private fun currentPillX(): Float = fromCx + (toCx - fromCx) * smooth(flightT)
-
-    private fun smooth(t: Float): Float = t * t * (3f - 2f * t)
+    private fun easeLead(t: Float): Float = sin(t * (PI.toFloat() / 2f))   // decelerating
+    private fun easeTrail(t: Float): Float = 1f - cos(t * (PI.toFloat() / 2f)) // accelerating
 
     /**
-     * Leap to [index]. Safe to call from the item-selected listener —
-     * repeat selections of the same index are ignored, and a mid-flight
-     * retarget launches from the pill's live position.
+     * Squeeze the pill to [index]. Safe from the item-selected listener —
+     * repeat selections of the same index are ignored and a mid-morph
+     * retarget continues from the pill's live edges.
      */
     fun leapTo(index: Int, animate: Boolean = true) {
         if (width == 0) {
             currentIndex = index
             return
         }
-        val target = cxOf(index)
-        val unchanged = index == currentIndex && flight == null
+        val c = cxOf(index)
+        val targetL = c - pillW / 2f
+        val targetR = c + pillW / 2f
+        val unchanged = index == currentIndex && morph == null
         if (!animate || unchanged || !isShown) {
-            flight?.cancel(); flight = null
-            splash?.cancel(); splash = null
-            flightT = 1f
-            splashT = 1f
-            fromCx = target
-            toCx = target
+            morph?.cancel(); morph = null
+            morphT = 1f
+            leftX = targetL
+            rightX = targetR
             currentIndex = index
             invalidate()
             return
         }
-        fromCx = currentPillX()
-        toCx = target
+        fromLeft = leftX
+        fromRight = rightX
+        toLeft = targetL
+        toRight = targetR
         currentIndex = index
-        flight?.cancel()
-        flightT = 0f
-        splashT = 1f
-        flight = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 380L
-            interpolator = LinearInterpolator()
-            addUpdateListener {
-                flightT = it.animatedValue as Float
-                invalidate()
-            }
-            addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    if (flightT >= 1f) startSplash()
-                }
-            })
-        }.also { it.start() }
-    }
-
-    private fun startSplash() {
-        splash?.cancel()
-        splashT = 0f
-        splash = ValueAnimator.ofFloat(0f, 1f).apply {
+        morph?.cancel()
+        morphT = 0f
+        morph = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = 460L
             interpolator = LinearInterpolator()
             addUpdateListener {
-                splashT = it.animatedValue as Float
+                morphT = it.animatedValue as Float
                 invalidate()
             }
         }.also { it.start() }
     }
+
+    private fun lerp(a: Float, b: Float, t: Float): Float = a + (b - a) * t
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (width == 0 || height == 0) return
 
-        // --- splash rings (above the bar background, under the pill) ---
-        if (splashT < 1f) {
-            val end = context.getColor(R.color.aurora_gradient_end)
-            for (k in 0..1) {
-                val p = (splashT - k * 0.22f).coerceIn(0f, 1f)
-                if (p <= 0f) continue
-                val r = dp(8f) + p * dp(18f)   // max 26dp <= pillCy (no top clip)
-                splashPaint.color = end
-                splashPaint.alpha = ((1f - p) * (if (k == 0) 140 else 70)).toInt()
-                canvas.drawCircle(toCx, pillCy, r, splashPaint)
+        // Two-edge elastic morph: leading edge eases out, trailing lags.
+        val t = morphT
+        if (t < 1f) {
+            val fromC = (fromLeft + fromRight) / 2f
+            val toC = (toLeft + toRight) / 2f
+            val movingRight = toC >= fromC
+            val lead = easeLead(t)
+            val trail = easeTrail(t)
+            if (movingRight) {
+                leftX = lerp(fromLeft, toLeft, trail)
+                rightX = lerp(fromRight, toRight, lead)
+            } else {
+                leftX = lerp(fromLeft, toLeft, lead)
+                rightX = lerp(fromRight, toRight, trail)
             }
+        } else {
+            leftX = toLeft
+            rightX = toRight
         }
 
-        // --- the droplet pill (between background and item children) ---
-        val t = flightT
-        val x = fromCx + (toCx - fromCx) * smooth(t)
-        val pi = Math.PI.toFloat()
-        val arc = if (t < 1f) -sin(pi * t) * arcHeight else 0f
-        val stretch = sin(pi * t)
-        val sx = 1f + 0.38f * stretch
-        val sy = 1f - 0.22f * stretch
+        val w = rightX - leftX
+        if (w <= 0f) return
+        // Liquid conservation: stretched pills thin (max 14 %, 9 % per
+        // unit of stretch — Fluid Tab Bar's rule).
+        val squeeze = minOf(0.14f, maxOf(0f, (w / pillW - 1f) * 0.09f))
+        val h = pillH * (1f - squeeze)
 
-        canvas.save()
-        canvas.translate(x, pillCy + arc)
-        canvas.scale(sx, sy)
-        clipPath.reset()
-        clipPath.addRoundRect(
-            -pillW / 2f, -pillH / 2f, pillW / 2f, pillH / 2f,
-            pillH / 2f, pillH / 2f, Path.Direction.CW
+        // Gradient spans the pill's current bounds (rebuilt only while morphing).
+        if (leftX != shaderLeft || rightX != shaderRight) {
+            pillPaint.shader = LinearGradient(
+                leftX, 0f, rightX, 0f,
+                context.getColor(R.color.aurora_gradient_start),
+                context.getColor(R.color.aurora_gradient_end),
+                Shader.TileMode.CLAMP
+            )
+            shaderLeft = leftX
+            shaderRight = rightX
+        }
+        canvas.drawRoundRect(
+            leftX, pillCy - h / 2f, rightX, pillCy + h / 2f,
+            h / 2f, h / 2f, pillPaint
         )
-        canvas.clipPath(clipPath)
-        canvas.drawRect(-pillW / 2f, -pillH / 2f, pillW / 2f, pillH / 2f, pillPaint)
-        canvas.restore()
     }
 
     override fun onDetachedFromWindow() {
-        flight?.cancel()
-        splash?.cancel()
-        flight = null
-        splash = null
+        morph?.cancel()
+        morph = null
         super.onDetachedFromWindow()
     }
 }

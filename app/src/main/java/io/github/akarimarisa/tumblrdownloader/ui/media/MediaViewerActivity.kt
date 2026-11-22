@@ -1,5 +1,6 @@
 package io.github.akarimarisa.tumblrdownloader.ui.media
 
+import io.github.akarimarisa.tumblrdownloader.utils.WaterMotion
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -24,6 +25,8 @@ class MediaViewerActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMediaViewerBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Water: circular reveal on open (drop on surface), skip on recreate.
+        WaterMotion.revealOnOpen(this, savedInstanceState)
 
         val url = intent.getStringExtra(KEY_MEDIA_URL).orEmpty()
         val type = intent.getStringExtra(KEY_TYPE)

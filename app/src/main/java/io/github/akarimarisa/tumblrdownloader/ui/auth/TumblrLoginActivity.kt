@@ -1,5 +1,6 @@
 package io.github.akarimarisa.tumblrdownloader.ui.auth
 
+import io.github.akarimarisa.tumblrdownloader.utils.WaterMotion
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
@@ -45,6 +46,8 @@ class TumblrLoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityTumblrLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Water: circular reveal on open (drop on surface), skip on recreate.
+        WaterMotion.revealOnOpen(this, savedInstanceState)
 
         val settings = binding.webView.settings
         settings.javaScriptEnabled = true

@@ -1,5 +1,6 @@
 package io.github.akarimarisa.tumblrdownloader.ui
 
+import io.github.akarimarisa.tumblrdownloader.utils.WaterMotion
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -57,6 +58,8 @@ class OnboardingActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Water: circular reveal on open (drop on surface), skip on recreate.
+        WaterMotion.revealOnOpen(this, savedInstanceState)
 
         pages = listOf(
             OnboardingPage("📋", getString(R.string.onboarding_title_1), getString(R.string.onboarding_desc_1)),

@@ -1,0 +1,74 @@
+package io.github.akarimarisa.tumblrdownloader.utils
+
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.app.Activity
+import android.os.Bundle
+import android.view.View
+import android.view.ViewAnimationUtils
+import android.view.ViewTreeObserver
+import android.view.animation.DecelerateInterpolator
+import androidx.core.content.ContextCompat
+import io.github.akarimarisa.tumblrdownloader.R
+import kotlin.math.hypot
+import kotlin.math.max
+
+/**
+ * Water motion for opening sub-pages (fluid pass v2, 2026-11-22).
+ *
+ * The old scale/translate enter read as "a stock Android transition";
+ * what was wanted is a drop of water landing on a surface: the window
+ * background goes transparent (so the previous screen remains visible
+ * behind) and the content is uncovered by an expanding circular mask —
+ * Material's circular reveal, radius starting at a small drop (24dp)
+ * instead of zero.
+ *
+ * Pair with the no-op water_open_in window anim (it only keeps the
+ * window transition alive until the reveal finishes).
+ * Skipped on recreation (rotation) — content shows normally then.
+ */
+object WaterMotion {
+
+    fun revealOnOpen(activity: Activity, savedInstanceState: Bundle?) {
+        if (savedInstanceState != null) return
+        val content = activity.findViewById<View>(android.R.id.content) ?: return
+        // Content owns an opaque aurora background from now on: the reveal
+        // clip covers it (inside the circle = page incl. background, after
+        // the animation = no black holes below content), while the window
+        // itself stays transparent so the previous screen shows outside
+        // the circle during the reveal.
+        content.setBackgroundColor(
+            ContextCompat.getColor(activity, R.color.aurora_root)
+        )
+        activity.window.setBackgroundDrawableResource(android.R.color.transparent)
+        content.viewTreeObserver.addOnGlobalLayoutListener(object :
+            ViewTreeObserver.OnGlobalLayoutListener {
+            override fun onGlobalLayout() {
+                content.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                if (content.width == 0 || content.height == 0 || !content.isAttachedToWindow) return
+                val cx = content.width / 2
+                val cy = content.height / 2
+                val drop = 24f * content.resources.displayMetrics.density
+                val end = hypot(
+                    max(cx, content.width - cx).toFloat(),
+                    max(cy, content.height - cy).toFloat()
+                )
+                ViewAnimationUtils.createCircularReveal(content, cx, cy, drop, end).apply {
+                    duration = 380L
+                    interpolator = DecelerateInterpolator(1.1f)
+                    addListener(object : AnimatorListenerAdapter() {
+                        override fun onAnimationEnd(animation: Animator) {
+                            // The window was transparent so the previous
+                            // screen could show outside the circle; restore
+                            // an opaque aurora background once revealed —
+                            // otherwise the (non-edge-to-edge) status bar
+                            // area stays black after the transition.
+                            activity.window.setBackgroundDrawableResource(R.color.aurora_root)
+                        }
+                    })
+                    start()
+                }
+            }
+        })
+    }
+}

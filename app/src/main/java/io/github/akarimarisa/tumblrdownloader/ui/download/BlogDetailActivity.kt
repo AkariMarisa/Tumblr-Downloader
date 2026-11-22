@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import io.github.akarimarisa.tumblrdownloader.R
+import io.github.akarimarisa.tumblrdownloader.utils.WaterMotion
 import io.github.akarimarisa.tumblrdownloader.databinding.ActivityBlogDetailBinding
 import io.github.akarimarisa.tumblrdownloader.model.DownloadItem
 import io.github.akarimarisa.tumblrdownloader.ui.MainViewModel
@@ -54,6 +55,8 @@ class BlogDetailActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityBlogDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Water: circular reveal on open (drop on surface), skip on recreate.
+        WaterMotion.revealOnOpen(this, savedInstanceState)
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)

@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import io.github.akarimarisa.tumblrdownloader.R
+import io.github.akarimarisa.tumblrdownloader.utils.WaterMotion
 import io.github.akarimarisa.tumblrdownloader.databinding.ActivityAboutBinding
 import io.github.akarimarisa.tumblrdownloader.utils.LocaleHelper
 
@@ -20,6 +21,8 @@ class AboutActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityAboutBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Water: circular reveal on open (drop on surface), skip on recreate.
+        WaterMotion.revealOnOpen(this, savedInstanceState)
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)

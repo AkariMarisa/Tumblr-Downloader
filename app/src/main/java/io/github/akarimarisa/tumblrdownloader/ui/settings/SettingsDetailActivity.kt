@@ -20,6 +20,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import io.github.akarimarisa.tumblrdownloader.R
+import io.github.akarimarisa.tumblrdownloader.utils.WaterMotion
 import io.github.akarimarisa.tumblrdownloader.databinding.ActivitySettingsDetailBinding
 import io.github.akarimarisa.tumblrdownloader.model.BlogPrefs
 import io.github.akarimarisa.tumblrdownloader.model.ImageQualityTier
@@ -153,6 +154,8 @@ class SettingsDetailActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySettingsDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Water: circular reveal on open (drop on surface), skip on recreate.
+        WaterMotion.revealOnOpen(this, savedInstanceState)
 
         // Only the selected category's cards stay on screen; everything else is
         // inflated but hidden so one layout can back every second-level page.
