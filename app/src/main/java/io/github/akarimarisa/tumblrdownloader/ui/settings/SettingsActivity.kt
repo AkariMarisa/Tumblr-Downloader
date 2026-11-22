@@ -4,18 +4,13 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import io.github.akarimarisa.tumblrdownloader.R
 import io.github.akarimarisa.tumblrdownloader.databinding.ActivitySettingsBinding
-import io.github.akarimarisa.tumblrdownloader.model.ThemeMode
-import io.github.akarimarisa.tumblrdownloader.model.ThemeModePrefs
 import io.github.akarimarisa.tumblrdownloader.ui.about.AboutActivity
 import io.github.akarimarisa.tumblrdownloader.ui.OnboardingActivity
-import io.github.akarimarisa.tumblrdownloader.ui.MainActivity
 import io.github.akarimarisa.tumblrdownloader.utils.LocaleHelper
 
 /**
@@ -27,10 +22,10 @@ import io.github.akarimarisa.tumblrdownloader.utils.LocaleHelper
  * pacing, language, cache) was flagged as too dense in the F-Droid
  * review thread, so the screen became a short menu of focused sub-screens.
  *
- * Aurora revamp (Phase 1 C5): big headline + glass category cards, the
- * theme segmented control (moved here from the Interface detail per the
- * 2026-11-19 IA decision), and the former drawer entries — tutorial and
- * about — as rows.
+ * Aurora revamp (Phase 1 C5): big headline + glass category cards, and
+ * the former drawer entries — tutorial and about — as rows. Theme
+ * switching lives inside the 界面 (Interface) category menu (moved back
+ * there 2026-11-22: 用户要求主题设置放在界面菜单里).
  */
 class SettingsActivity : AppCompatActivity() {
 
@@ -74,50 +69,10 @@ class SettingsActivity : AppCompatActivity() {
             startActivity(Intent(this, AboutActivity::class.java))
         }
 
-        // Theme segmented control — same flow as the old detail dialog
-        // (persist + delegate + task restart; recreate() alone is
-        // unreliable for AppCompatDelegate, see SettingsDetailActivity).
-        binding.btnThemeSystem.setOnClickListener { applyTheme(ThemeMode.SYSTEM) }
-        binding.btnThemeLight.setOnClickListener { applyTheme(ThemeMode.LIGHT) }
-        binding.btnThemeDark.setOnClickListener { applyTheme(ThemeMode.DARK) }
-        renderThemeSelection(ThemeModePrefs.read(this))
-
         val version = runCatching {
             packageManager.getPackageInfo(packageName, 0).versionName
         }.getOrNull() ?: "?"
         binding.tvVersionFooter.text = getString(R.string.app_name) + " " + version
-    }
-
-    private fun applyTheme(mode: ThemeMode) {
-        if (ThemeModePrefs.read(this) == mode) return
-        ThemeModePrefs.set(this, mode)
-        AppCompatDelegate.setDefaultNightMode(mode.nightMode)
-        // Restart the entire task so DayNight applies the new mode
-        // everywhere immediately (same rationale as the old dialog).
-        startActivity(Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        })
-        finishAffinity()
-    }
-
-    private fun renderThemeSelection(mode: ThemeMode) {
-        val pairs = listOf(
-            binding.btnThemeSystem to ThemeMode.SYSTEM,
-            binding.btnThemeLight to ThemeMode.LIGHT,
-            binding.btnThemeDark to ThemeMode.DARK
-        )
-        for ((btn, m) in pairs) {
-            val selected = m == mode
-            btn.setBackgroundResource(
-                if (selected) R.drawable.aurora_btn_primary else R.drawable.aurora_btn_glass
-            )
-            btn.setTextColor(
-                ContextCompat.getColor(
-                    this,
-                    if (selected) R.color.aurora_on_gradient else R.color.aurora_ink
-                )
-            )
-        }
     }
 
     private fun open(category: SettingsCategory) {

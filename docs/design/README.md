@@ -20,22 +20,26 @@ For a single-image overview of every artboard, see **[overview.png](overview.png
 
 ## 设计 Token / Design tokens
 
-> **Palette v2（2026-11-22）**：应反馈（粉紫渐变「像 Instagram」）改为
-> **Tumblr 官方色 + 老界面遗产**：Midnight `#001935` → Dodger `#00B8FF`
-> 主渐变、teal `#018786`（老界面）承担文字强调色、暗底 `#001935`、
-> 四光斑 = 矢车菊蓝 `#7C5CFF` + Dodger + 老青 `#03DAC5` + 老紫 `#6200EE`。
+> **Palette v3 · 方向 D1（2026-11-22 定稿）**：经四方向对照图选定
+> **Dashboard Blue `#36465D` → Cornflower `#7C5CFF`** 主渐变（均 Tumblr
+> 官方色；v2 的 Midnight→Dodger 被否为「太 Steam」，v1 粉紫被否为「像
+> Instagram」）、深矢车菊 `#5B4BE0` 文字强调、暗底 `#261E43`（用户要求
+> 再紫一点点）、亮底带淡紫味 `#FBF8FF`；四光斑 = 矢车菊/板岩蓝/Dodger 微光/品紫。
 > ⚠️ 下表与 `svg/`、`png/`、`overview.png` 中的稿子仍是 **palette v1（粉紫）**，
-> 待新色板定稿后重跑生成器刷新。
+> 待本方向整体确认后重跑生成器刷新。
+>
+> 主题切换入口：**「设置 → 界面」分类菜单内**（2026-11-22 用户定：主题
+> 设置放到界面菜单里；主设置页只留分类 + 教程/关于）。
 
-| Token | 值（v2） |
+| Token | 值（v3） |
 |---|---|
-| 渐变主色 Gradient | `#001935 → #00B8FF`（Midnight → Dodger Blue） |
-| 强调 Accent（链接/激活标签） | `#018786` (light) / `#45D0BE` (dark) —— 老界面 teal |
-| 墨色 Ink | `#1D2733` (light) / `#E9F0F7` (dark)，冷灰系次级文字 |
-| 暗色根 Root (night) | `#001935` Midnight（Tumblr 官方深底） |
+| 渐变主色 Gradient | `#36465D → #7C5CFF`（Dashboard Blue → Cornflower；中点 `#5955AE`） |
+| 强调 Accent（链接/激活标签） | `#5B4BE0` (light) / `#A9A2FF` (dark) |
+| 墨色 Ink | `#1F2430` (light) / `#E9F0F7` (dark)，冷灰系次级文字 |
+| 根色 Root | light `#FBF8FF`（淡紫） / night `#261E43`（板岩紫） |
 | 玻璃浮卡 Glass panel | light: 白 72~98% + `#DFE6EF` 发丝边 + 软阴影；dark: 白 7~14% + `rgba(255,255,255,.14)` 亮边 |
-| 柔光斑 Aurora blobs | `#7C5CFF` 矢车菊蓝 / `#00B8FF` Dodger / `#03DAC5` 老青 / `#6200EE` 老紫 |
-| 指示器/开关中点 Mid | `#00689A`（白图标 5.4:1） |
+| 柔光斑 Aurora blobs | `#7C5CFF` 矢车菊 / `#4A6FA5` 板岩蓝 / `#00B8FF` Dodger 微光 / `#A44ED8` 品紫 |
+| 容器 Container | `#E4E0FF` / 字 `#4C3BCF`（暗：`#1F7C5CFF` / `#C9C3FF`） |
 | 成功 Success | 绿 `DONE`；进度态用渐变 + 数字 |
 | 圆角 Shape | 手机屏 33 / 浮卡 16~28 / 按钮胶囊 999 |
 | 字体 Type | 标题 800 字重；数据等宽字体 |

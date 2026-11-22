@@ -18,11 +18,12 @@
     <color name="aurora_accent">#FFA9A2FF</color>
     <color name="aurora_success">#FF4ADE80</color>
 
-    <!-- Surfaces: slate-purple dark glass -->
-    <color name="aurora_root">#FF211E38</color>
+    <!-- Surfaces: purple-lifted slate night root (palette v3 final:
+         #211E38 was still too blue-grey, 用户要求再紫一点点) -->
+    <color name="aurora_root">#FF261E43</color>
     <color name="aurora_glass_fill">#12FFFFFF</color>
     <color name="aurora_glass_fill_card">#1AFFFFFF</color>
-    <color name="aurora_glass_fill_strong">#F7211E38</color>
+    <color name="aurora_glass_fill_strong">#F7261E43</color>
     <color name="aurora_glass_fill_nav">#14FFFFFF</color>
     <color name="aurora_glass_stroke">#24FFFFFF</color>
 
@@ -35,6 +36,6 @@
     <color name="aurora_track_strong">#2EFFFFFF</color>
     <color name="aurora_switch_off">#30FFFFFF</color>
 
-    <!-- Scrim behind bottom sheets / dialogs -->
-    <color name="aurora_scrim">#800D0B1C</color>
+    <!-- Scrim behind bottom sheets / dialogs (purple-tinted at night) -->
+    <color name="aurora_scrim">#800E0A1E</color>
 </resources>

@@ -33,8 +33,10 @@
     <color name="aurora_accent">#FF5B4BE0</color>
     <color name="aurora_success">#FF1B7A3F</color>
 
-    <!-- Surfaces (alpha baked in; values-night overrides with dark glass) -->
-    <color name="aurora_root">#FFFFFFFF</color>
+    <!-- Surfaces (alpha baked in; values-night overrides with dark glass).
+         Light root carries a faint violet cast (2026-11-22: 界面色调可以
+         再紫一点点). -->
+    <color name="aurora_root">#FFFBF8FF</color>
     <color name="aurora_glass_fill">#BFFFFFFF</color>
     <color name="aurora_glass_fill_card">#C7FFFFFF</color>
     <color name="aurora_glass_fill_strong">#FBFFFFFF</color>
