@@ -266,11 +266,6 @@
     <string name="media_preview_type_image">图片</string>
     <string name="media_preview_type_video">视频</string>
     <string name="media_preview_type_gif">GIF</string>
-    <!-- Theme picker (Aurora settings segmented control) -->
-    <string name="theme_option_system">跟随系统</string>
-    <string name="theme_option_light">浅色</string>
-    <string name="theme_option_dark">深色</string>
-
     <!-- Aurora account sheet & top overlay -->
     <string name="account_login">登录 Tumblr</string>
     <string name="account_avatar">账号</string>

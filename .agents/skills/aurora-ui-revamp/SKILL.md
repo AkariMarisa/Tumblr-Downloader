@@ -68,6 +68,13 @@ updated: "2026-11-18"
 
 ## Pitfalls
 
+- 设备取证：sharp 上 `adb screencap`/`screenrecord` 会返回**陈旧帧**（与
+  window manager 矛盾，2026-11-22 实录；screencap 甚至回放几小时前的页面）。
+  判定以 `uiautomator dump`（**随机文件名**落盘，防止 pull 失败后读到旧
+  dump 假装 READY）+ `dumpsys window windows`（mHasSurface/isOnScreen）为准，
+  必要时请用户肉眼确认。熄屏时注入的 tap 会被静默吞掉 —— 每次交互前
+  `input keyevent KEYCODE_WAKEUP`。
+
 - Phase 0 的「隐形」要**用 grep 验证**（新样式零引用），否则号称隐形实际已割裂
 - 只 merge 不 rebase 已推送分支；同步按周做，不要攒到最后一天
 - 窗口内不打 tag；F-Droid metadata 只在新 tag 后动（见 `fdroid-release-check`）

@@ -24,8 +24,6 @@ import io.github.akarimarisa.tumblrdownloader.databinding.ActivitySettingsDetail
 import io.github.akarimarisa.tumblrdownloader.model.BlogPrefs
 import io.github.akarimarisa.tumblrdownloader.model.ImageQualityTier
 import io.github.akarimarisa.tumblrdownloader.model.MediaQualityPrefs
-import io.github.akarimarisa.tumblrdownloader.model.ThemeMode
-import io.github.akarimarisa.tumblrdownloader.model.ThemeModePrefs
 import io.github.akarimarisa.tumblrdownloader.model.VideoQualityTier
 import io.github.akarimarisa.tumblrdownloader.ui.MainActivity
 import io.github.akarimarisa.tumblrdownloader.ui.MainViewModel
@@ -84,7 +82,6 @@ class SettingsDetailActivity : AppCompatActivity() {
     /** Every card of the detail layout, so the unselected ones can be hidden. */
     private fun allCards() = listOf(
         binding.cardLanguage,
-        binding.cardTheme,
         binding.cardDownloadDir,
         binding.cardClipboard,
         binding.cardAutoDownloadAll,
@@ -115,8 +112,7 @@ class SettingsDetailActivity : AppCompatActivity() {
             binding.cardBlogLongThreshold
         )
         SettingsCategory.INTERFACE -> listOf(
-            binding.cardLanguage,
-            binding.cardTheme
+            binding.cardLanguage
         )
     }
 
@@ -165,8 +161,6 @@ class SettingsDetailActivity : AppCompatActivity() {
         supportActionBar?.title = getString(category.titleRes)
 
         setupLanguageSelector()
-
-        setupThemeSelector()
 
         binding.btnChooseDownloadDir.setOnClickListener {
             val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
@@ -287,42 +281,6 @@ class SettingsDetailActivity : AppCompatActivity() {
                     LocaleHelper.persistLocale(this, locale)
                     dialog.dismiss()
                     // Restart the entire task so the new locale applies everywhere
-                    Intent(this, MainActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    }.let { startActivity(it) }
-                    finishAffinity()
-                }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
-        }
-    }
-
-    // ── Theme ────────────────────────────────────────────────────────
-
-    private fun updateThemeDisplay() {
-        binding.tvCurrentTheme.text = getString(ThemeModePrefs.read(this).labelRes)
-    }
-
-    private fun setupThemeSelector() {
-        updateThemeDisplay()
-
-        binding.btnTheme.setOnClickListener {
-            val current = ThemeModePrefs.read(this)
-            val items = ThemeMode.entries.map { getString(it.labelRes) }.toTypedArray()
-            val checked = ThemeMode.entries.indexOf(current).coerceAtLeast(0)
-            android.app.AlertDialog.Builder(this)
-                .setTitle(R.string.settings_theme)
-                .setSingleChoiceItems(items, checked) { dialog, which ->
-                    val mode = ThemeMode.entries[which]
-                    ThemeModePrefs.set(this, mode)
-                    // Apply immediately. Application.onCreate won't re-run while
-                    // the process stays alive, so tell the delegate directly;
-                    // the restarted task then inflates with the new mode.
-                    androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(mode.nightMode)
-                    dialog.dismiss()
-                    // Restart the entire task so DayNight applies the new mode
-                    // everywhere immediately (recreate() alone is unreliable
-                    // for AppCompatDelegate.setDefaultNightMode).
                     Intent(this, MainActivity::class.java).apply {
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     }.let { startActivity(it) }

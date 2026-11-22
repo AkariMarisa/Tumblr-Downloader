@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rounded gradient tile behind the row icons (settings list). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="45"
+        android:endColor="@color/aurora_gradient_end"
+        android:startColor="@color/aurora_gradient_start"
+        android:type="linear" />
+    <corners android:radius="14dp" />
+</shape>
