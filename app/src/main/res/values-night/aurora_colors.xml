@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Aurora Glass design tokens — DARK overrides (values-night).
-  Palette v2: Midnight #001935 root (Tumblr official), cool slate text
-  roles, teal accent brightened for dark surfaces.
-  Note: gradients / blobs / containers alpha stay theme-neutral where
-  not listed (aurora_gradient_*, aurora_blob_*, aurora_glass_stroke is
-  overridden below).
+  Palette v3 (D1): slate-purple night root #211E38, cornflower accent
+  brightened for dark surfaces.
+  Note: gradients / blobs / theme-neutral values stay in
+  values/aurora_colors.xml where not listed here.
 -->
 <resources>
     <!-- Text roles -->
@@ -15,21 +14,21 @@
     <color name="aurora_soft">#FF5C6784</color>
     <color name="aurora_hint">#FF8792A8</color>
 
-    <!-- Accent / status (brightened teal for dark surfaces) -->
-    <color name="aurora_accent">#FF45D0BE</color>
+    <!-- Accent / status (brightened cornflower for dark surfaces) -->
+    <color name="aurora_accent">#FFA9A2FF</color>
     <color name="aurora_success">#FF4ADE80</color>
 
-    <!-- Surfaces: Midnight-rooted dark glass -->
-    <color name="aurora_root">#FF001935</color>
+    <!-- Surfaces: slate-purple dark glass -->
+    <color name="aurora_root">#FF211E38</color>
     <color name="aurora_glass_fill">#12FFFFFF</color>
     <color name="aurora_glass_fill_card">#1AFFFFFF</color>
-    <color name="aurora_glass_fill_strong">#F7001935</color>
+    <color name="aurora_glass_fill_strong">#F7211E38</color>
     <color name="aurora_glass_fill_nav">#14FFFFFF</color>
     <color name="aurora_glass_stroke">#24FFFFFF</color>
 
     <!-- Tonal container -->
-    <color name="aurora_primary_container">#1F00B8FF</color>
-    <color name="aurora_on_primary_container">#FFB8E4FF</color>
+    <color name="aurora_primary_container">#1F7C5CFF</color>
+    <color name="aurora_on_primary_container">#FFC9C3FF</color>
 
     <!-- Tracks -->
     <color name="aurora_track">#1FFFFFFF</color>
@@ -37,5 +36,5 @@
     <color name="aurora_switch_off">#30FFFFFF</color>
 
     <!-- Scrim behind bottom sheets / dialogs -->
-    <color name="aurora_scrim">#8000070F</color>
+    <color name="aurora_scrim">#800D0B1C</color>
 </resources>
