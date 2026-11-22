@@ -181,6 +181,20 @@ class WaterBottomNavigationView @JvmOverloads constructor(
                 leftX = lerp(fromLeft, toLeft, lead)
                 rightX = lerp(fromRight, toRight, trail)
             }
+            // Velocity surge (feedback 2026-11-22c): mid-flight the liquid
+            // sloshes BEYOND its endpoints — leading edge overshoots
+            // forward, trailing edge lags behind — so the width is driven
+            // by motion, not locked to the two tab positions.
+            val surge = sin(PI.toFloat() * morphT)
+            val headExtra = 0.10f * pillW * surge
+            val tailExtra = 0.07f * pillW * surge
+            if (toC >= fromC) {
+                rightX += headExtra
+                leftX -= tailExtra
+            } else {
+                leftX -= headExtra
+                rightX += tailExtra
+            }
         } else {
             leftX = toLeft
             rightX = toRight
@@ -225,12 +239,14 @@ class WaterBottomNavigationView @JvmOverloads constructor(
         }
 
         val stretch = ((w - pillW) / pillW).coerceIn(0f, 1f)
-        // Distance-adaptive neck (feedback 2026-11-22b): far jumps get a
-        // WIDER bridge so the shape never reads as two balls on a string —
-        // adjacent tabs keep a visible pinch, cross-two-tabs opens up to
-        // near-full height. Smoothstep keeps it continuous at rest.
+        // Distance-adaptive neck + speed surge (feedback 2026-11-22b/c):
+        // far jumps get a wider bridge (never a string between balls),
+        // and while moving fast the neck plumps up (+0.16, capped 0.95).
+        // Smoothstep keeps it continuous at rest.
         val ss = smoothstep(stretch.coerceIn(0f, 0.4f) / 0.4f)   // 0..1 over the first 40%
-        val neckRatio = (1f - ss) + ss * (0.50f + 0.40f * minOf(stretch / 2f, 1f))
+        val baseRatio = (1f - ss) + ss * (0.50f + 0.40f * minOf(stretch / 2f, 1f))
+        val surge = if (morphT < 1f) sin(PI.toFloat() * morphT) else 0f
+        val neckRatio = minOf(0.95f, baseRatio + 0.16f * surge)
         val neckHalf = ry * neckRatio
         val leftC = l + rxL
         val rightC = rEdge - rxR

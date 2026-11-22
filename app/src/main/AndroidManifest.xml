@@ -40,26 +40,32 @@
 
         <activity
             android:name=".ui.media.MediaViewerActivity"
+            android:theme="@style/Theme.TumblrDownloader.Aurora.Translucent"
             android:exported="false" />
 
         <activity
             android:name=".ui.auth.TumblrLoginActivity"
+            android:theme="@style/Theme.TumblrDownloader.Aurora.Translucent"
             android:exported="false" />
 
         <activity
             android:name=".ui.settings.SettingsDetailActivity"
+            android:theme="@style/Theme.TumblrDownloader.Aurora.Translucent"
             android:exported="false" />
 
         <activity
             android:name=".ui.OnboardingActivity"
+            android:theme="@style/Theme.TumblrDownloader.Aurora.Translucent"
             android:exported="false" />
 
         <activity
             android:name=".ui.about.AboutActivity"
+            android:theme="@style/Theme.TumblrDownloader.Aurora.Translucent"
             android:exported="false" />
 
         <activity
             android:name=".ui.download.BlogDetailActivity"
+            android:theme="@style/Theme.TumblrDownloader.Aurora.Translucent"
             android:exported="false" />
 
         <service

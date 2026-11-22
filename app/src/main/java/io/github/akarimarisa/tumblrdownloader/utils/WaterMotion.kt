@@ -58,12 +58,13 @@ object WaterMotion {
         if (!content.isAttachedToWindow || content.width == 0 || content.height == 0) return false
 
         collapsing = activity
-        // Aurora surface as the melt backdrop: windowBackground (flat
-        // aurora_root, nearly white) showed as a ~1s white flash while
-        // collapsing (feedback 2026-11-22b). The blob layer makes the
-        // shrink read as dissolving into the aurora water. The activity
-        // is finishing, so no restore is needed.
-        activity.window.setBackgroundDrawableResource(R.drawable.aurora_collapse_bg)
+        // Transparent window: sub-pages declare windowIsTranslucent (see
+        // Theme...Aurora.Translucent), so the surface has alpha and the
+        // PARENT page shows through outside the shrinking circle in real
+        // time (feedback 2026-11-22c — an opaque window can only ever
+        // render black behind a clip; a solid backdrop just hid the
+        // parent the same way white did).
+        activity.window.setBackgroundDrawableResource(android.R.color.transparent)
         val cx = content.width / 2
         val cy = content.height / 2
         val start = hypot(

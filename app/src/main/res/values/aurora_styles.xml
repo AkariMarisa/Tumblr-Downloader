@@ -143,6 +143,20 @@
         <item name="thumbTint">@color/aurora_switch_thumb_tint</item>
     </style>
 
+    <!-- ============ Translucent sub-pages (see-through to the parent)
+         Fluid pass: the parent must stay live behind a collapsing page
+         (feedback 2026-11-22c). Activity windows are opaque surfaces —
+         plain transparent pixels render black — so sub-pages declare
+         windowIsTranslucent from launch (the classic circular-reveal
+         cookbook approach); the parent stays paused-but-visible and the
+         collapse circle reveals it in real time. ============ -->
+    <style name="Theme.TumblrDownloader.Aurora.Translucent" parent="Theme.TumblrDownloader.Aurora">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+
     <!-- ============ Bottom sheet (account sheet, Phase 1) ============ -->
 
     <!-- Top-only 28dp rounding; bottom corners stay 0 (parent="").
