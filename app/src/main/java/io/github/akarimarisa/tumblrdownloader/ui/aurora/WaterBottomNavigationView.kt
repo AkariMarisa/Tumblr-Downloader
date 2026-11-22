@@ -13,26 +13,27 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import io.github.akarimarisa.tumblrdownloader.R
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Bottom navigation whose active indicator squeezes to its target like a
- * drop of liquid dragged through a narrow gap (fluid pass v4, 2026-11-22).
+ * Bottom navigation indicator that behaves like a living drop / slime
+ * (fluid pass v7, 2026-11-22 — final shape iteration):
  *
- * Shape language (from three feedback rounds):
- *  - rest: a WIDE 92x64 stadium (加宽, not a circle) covering icon+label
- *  - flight: two-edge elastic squeeze (ElasticTabIndicatorInterpolator):
- *    leading edge eases out, trailing lags, and the lobes go asymmetric —
- *    head swells, tail shrinks (a dragged droplet)
- *  - the bridge neck is pinched, and both sides are TWO cubics meeting
- *    at the valley with a horizontal tangent, joined to the lobes with
- *    horizontal tangents at their crowns: fully G1 smooth, no hard corners
- *  - landing: small decaying rebound wobble
- *  - duration 300ms (system-norm); ValueAnimator honours the system
- *    animator-duration scale automatically
+ * 1. departure: the pill starts as one piece and the head eases out
+ *    first (lead/trail sine easing from ElasticTabIndicatorInterpolator)
+ * 2. filament: between ~0.05 and 0.3 the neck THINS to a slim strand
+ *    (the liquid being pulled), then
+ * 3. full band: by ~0.62 it swells into ONE wide strip — width boosted by
+ *    tab distance and by speed (velocity surge; the body also sloshes
+ *    beyond its endpoints mid-flight)
+ * 4. impact: the head overshoots the target by ~14% of travel (momentum),
+ *    then the settle phase reels the edges back (reaction) while the
+ *    width squashes first and bulges — the rebound jelly feel.
  *
- * Drawn in [onDraw] (after the bar background, before the item children);
- * the Material active indicator is transparent in the theme.
+ * System-norm 300ms morph + 240ms settle; ValueAnimator honours the
+ * system animator-duration scale. Drawn between the bar background and
+ * the item children; the Material indicator is transparent in the theme.
  */
 class WaterBottomNavigationView @JvmOverloads constructor(
     context: Context,
@@ -46,21 +47,27 @@ class WaterBottomNavigationView @JvmOverloads constructor(
     private val pillW = dp(92f)
     private val pillH = dp(64f)
     private val pillCy = dp(38f)
-    private val morphMs = 300L     // system-norm speed
-    private val settleMs = 240L    // rebound wobble
-    private val lobeSwing = 0.20f  // head-swell / tail-shrink while flying
+    private val morphMs = 300L
+    private val settleMs = 260L
+    private val lobeSwing = 0.20f
+    private val overshootLead = 0.14f   // of travel
+    private val overshootTrail = 0.05f
 
-    // Current drawn edges (absolute x).
+    // Drawn edges.
     private var leftX = 0f
     private var rightX = 0f
+    // Morph: from = live edges at launch, to = OVERSHOT targets,
+    // rest = exact target edges (settle reels to -> rest).
     private var fromLeft = 0f
     private var fromRight = 0f
     private var toLeft = 0f
     private var toRight = 0f
+    private var restLeft = 0f
+    private var restRight = 0f
 
     private var currentIndex = 0
-    private var morphT = 1f         // 1 = morph finished
-    private var settleT = 1f        // 1 = rebound finished
+    private var morphT = 1f
+    private var settleT = 1f
     private var movingRight = true
     private var morph: ValueAnimator? = null
     private var settle: ValueAnimator? = null
@@ -83,6 +90,8 @@ class WaterBottomNavigationView @JvmOverloads constructor(
         fromRight = rightX
         toLeft = leftX
         toRight = rightX
+        restLeft = leftX
+        restRight = rightX
     }
 
     private fun cxOf(index: Int): Float {
@@ -93,6 +102,9 @@ class WaterBottomNavigationView @JvmOverloads constructor(
 
     private fun easeLead(t: Float): Float = sin(t * (PI.toFloat() / 2f))       // decelerating
     private fun easeTrail(t: Float): Float = 1f - cos(t * (PI.toFloat() / 2f)) // accelerating
+    private fun smoothstep(t: Float): Float = t * t * (3f - 2f * t)
+    private fun easeOutCubic(t: Float): Float = 1f - (1f - t) * (1f - t) * (1f - t)
+    private fun lerp(a: Float, b: Float, t: Float): Float = a + (b - a) * t
 
     /** Squeeze the pill to [index]; safe from the item-selected listener. */
     fun leapTo(index: Int, animate: Boolean = true) {
@@ -109,22 +121,34 @@ class WaterBottomNavigationView @JvmOverloads constructor(
             settle?.cancel(); settle = null
             morphT = 1f
             settleT = 1f
-            leftX = targetL
-            rightX = targetR
+            leftX = targetL; rightX = targetR
+            toLeft = targetL; toRight = targetR
+            restLeft = targetL; restRight = targetR
             currentIndex = index
             invalidate()
             return
         }
         fromLeft = leftX
         fromRight = rightX
-        toLeft = targetL
-        toRight = targetR
-        movingRight = toLeft >= fromLeft
+        val fromC = (fromLeft + fromRight) / 2f
+        movingRight = c >= fromC
+        val travel = kotlin.math.abs(c - fromC)
+        // Impact targets: momentum carries the head PAST the target; the
+        // body follows a little. Settle reels both back (= reaction).
+        restLeft = targetL
+        restRight = targetR
+        if (movingRight) {
+            toLeft = targetL + travel * overshootTrail
+            toRight = targetR + travel * overshootLead
+        } else {
+            toLeft = targetL - travel * overshootLead
+            toRight = targetR - travel * overshootTrail
+        }
         currentIndex = index
         morph?.cancel()
         settle?.cancel()
         morphT = 0f
-        settleT = 1f
+        settleT = 0f
         morph = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = morphMs
             interpolator = LinearInterpolator()
@@ -140,7 +164,7 @@ class WaterBottomNavigationView @JvmOverloads constructor(
         }.also { it.start() }
     }
 
-    /** Landing rebound: a small decaying wobble — 灵动的一点点弹. */
+    /** Impact settle: edges reel from the overshoot back to rest. */
     private fun startSettle() {
         settle?.cancel()
         settleT = 0f
@@ -154,41 +178,37 @@ class WaterBottomNavigationView @JvmOverloads constructor(
         }.also { it.start() }
     }
 
+    /**
+     * Width jelly: FIRST squashes (impact absorption), then bulges out
+     * and decays to rest — 反作用冲击 + rebound.
+     */
     private fun wobble(): Float {
         if (settleT >= 1f) return 1f
-        // 1 -> +5.5% stretch -> -3% compress -> … -> 1, decaying.
-        return 1f + 0.055f * (1f - settleT) * sin(settleT * 3f * PI.toFloat())
+        return 1f - 0.055f * (1f - settleT) * sin(settleT * 3f * PI.toFloat())
     }
-
-    private fun lerp(a: Float, b: Float, t: Float): Float = a + (b - a) * t
-
-    private fun smoothstep(t: Float): Float = t * t * (3f - 2f * t)
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (width == 0 || height == 0) return
 
-        // Two-edge elastic squeeze: leading edge eases out, trailing lags.
-        if (morphT < 1f) {
-            val fromC = (fromLeft + fromRight) / 2f
-            val toC = (toLeft + toRight) / 2f
-            val lead = easeLead(morphT)
-            val trail = easeTrail(morphT)
-            if (toC >= fromC) {
+        // ---- edge position: morph (with surge) -> impact reel-in ----
+        val phase = morphT
+        val surge: Float
+        if (phase < 1f) {
+            val lead = easeLead(phase)
+            val trail = easeTrail(phase)
+            if (movingRight) {
                 leftX = lerp(fromLeft, toLeft, trail)
                 rightX = lerp(fromRight, toRight, lead)
             } else {
                 leftX = lerp(fromLeft, toLeft, lead)
                 rightX = lerp(fromRight, toRight, trail)
             }
-            // Velocity surge (feedback 2026-11-22c): mid-flight the liquid
-            // sloshes BEYOND its endpoints — leading edge overshoots
-            // forward, trailing edge lags behind — so the width is driven
-            // by motion, not locked to the two tab positions.
-            val surge = sin(PI.toFloat() * morphT)
+            surge = sin(PI.toFloat() * phase)
+            // Velocity slosh: beyond the endpoints mid-flight.
             val headExtra = 0.10f * pillW * surge
             val tailExtra = 0.07f * pillW * surge
-            if (toC >= fromC) {
+            if (movingRight) {
                 rightX += headExtra
                 leftX -= tailExtra
             } else {
@@ -196,11 +216,13 @@ class WaterBottomNavigationView @JvmOverloads constructor(
                 rightX += tailExtra
             }
         } else {
-            leftX = toLeft
-            rightX = toRight
+            val e = easeOutCubic(settleT.coerceIn(0f, 1f))
+            leftX = lerp(toLeft, restLeft, e)
+            rightX = lerp(toRight, restRight, e)
+            surge = 0f
         }
 
-        // Rebound: horizontal wobble about the pill centre.
+        // Jelly width about the centre.
         val s = wobble()
         val cx = (leftX + rightX) / 2f
         val half = (rightX - leftX) / 2f * s
@@ -220,34 +242,33 @@ class WaterBottomNavigationView @JvmOverloads constructor(
             shaderRight = rEdge
         }
 
-        val ry = pillH / 2f                      // vertical cap radius (64dp pill)
-        val baseRx = ry                          // rest: stadium caps = semicircles
+        val ry = pillH / 2f
+        val baseRx = ry
         if (w <= pillW + 0.5f) {
-            // Rest / near-rest: wide stadium.
             canvas.drawRoundRect(l, pillCy - ry, rEdge, pillCy + ry, ry, ry, pillPaint)
             return
         }
 
-        // --- Liquid bridge ---
-        // Head/tail asymmetry while flying: the side we travel toward
-        // swells, the side we leave shrinks (a dragged droplet).
-        val fly = sin(PI.toFloat() * morphT)      // 0 at rest, 1 mid-flight
+        // ---- staged neck (life-cycle of the pull) ----
+        // fat: distance-adaptive + speed surge (the "one long band" phase)
+        val stretch = ((w - pillW) / pillW).coerceIn(0f, 1f)
+        val fat = minOf(0.95f, 0.50f + 0.40f * min(stretch / 2f, 1f) + 0.16f * surge)
+        // dip: smooth thin strand around 0.3, gone again by ~0.62
+        val dipIn = smoothstep(((phase - 0.05f) / 0.25f).coerceIn(0f, 1f))
+        val dipOut = smoothstep(((phase - 0.30f) / 0.32f).coerceIn(0f, 1f))
+        val dip = dipIn * (1f - dipOut)
+        val strand = 0.45f
+        val neckRatio = if (phase >= 1f) fat else fat + (strand - fat) * dip
+        val neckHalf = ry * neckRatio
+
+        // Head/tail asymmetry (dragged droplet).
+        val fly = sin(PI.toFloat() * phase)
         val (rxL, rxR) = if (movingRight) {
             baseRx * (1f - lobeSwing * fly) to baseRx * (1f + lobeSwing * fly)
         } else {
             baseRx * (1f + lobeSwing * fly) to baseRx * (1f - lobeSwing * fly)
         }
 
-        val stretch = ((w - pillW) / pillW).coerceIn(0f, 1f)
-        // Distance-adaptive neck + speed surge (feedback 2026-11-22b/c):
-        // far jumps get a wider bridge (never a string between balls),
-        // and while moving fast the neck plumps up (+0.16, capped 0.95).
-        // Smoothstep keeps it continuous at rest.
-        val ss = smoothstep(stretch.coerceIn(0f, 0.4f) / 0.4f)   // 0..1 over the first 40%
-        val baseRatio = (1f - ss) + ss * (0.50f + 0.40f * minOf(stretch / 2f, 1f))
-        val surge = if (morphT < 1f) sin(PI.toFloat() * morphT) else 0f
-        val neckRatio = minOf(0.95f, baseRatio + 0.16f * surge)
-        val neckHalf = ry * neckRatio
         val leftC = l + rxL
         val rightC = rEdge - rxR
         val midX = (leftC + rightC) / 2f
@@ -255,13 +276,10 @@ class WaterBottomNavigationView @JvmOverloads constructor(
         val dr = rightC - midX
 
         bridgePath.reset()
-        // Top side: crown of left lobe -> valley (horizontal tangents at
-        // BOTH the crowns and the valley: G1 smooth, no kinks) -> crown
-        // of right lobe.
         bridgePath.moveTo(leftC, pillCy - ry)
         bridgePath.cubicTo(
-            leftC + dl * 0.50f, pillCy - ry,        // leaves the crown horizontally
-            midX - dl * 0.30f, pillCy - neckHalf,    // arrives at the valley horizontally
+            leftC + dl * 0.50f, pillCy - ry,
+            midX - dl * 0.30f, pillCy - neckHalf,
             midX, pillCy - neckHalf
         )
         bridgePath.cubicTo(
@@ -269,12 +287,10 @@ class WaterBottomNavigationView @JvmOverloads constructor(
             rightC - dr * 0.50f, pillCy - ry,
             rightC, pillCy - ry
         )
-        // Right lobe (asymmetric cap).
         bridgePath.arcTo(
             rightC - rxR, pillCy - ry, rightC + rxR, pillCy + ry,
             -90f, 180f, false
         )
-        // Bottom side (mirror), back to the left lobe.
         bridgePath.cubicTo(
             rightC - dr * 0.50f, pillCy + ry,
             midX + dr * 0.30f, pillCy + neckHalf,

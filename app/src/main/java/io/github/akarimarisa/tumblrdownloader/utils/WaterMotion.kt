@@ -33,6 +33,9 @@ object WaterMotion {
     /** At most one collapse at a time (main thread only). */
     private var collapsing: Activity? = null
 
+    /** In-flight open reveal — cancelled if a collapse starts first. */
+    private var opening: Animator? = null
+
     /**
      * Back / finish = the reveal circle collapses back into a drop, then
      * the activity finishes — the mirror of [revealOnOpen] (water returns
@@ -58,6 +61,15 @@ object WaterMotion {
         if (!content.isAttachedToWindow || content.width == 0 || content.height == 0) return false
 
         collapsing = activity
+        // Fast-back race (feedback 2026-11-22d): if back lands while the
+        // 380ms open reveal is still running, its end callback would
+        // restore the OPAQUE aurora_root window background over the
+        // collapse → ~half a second of white outside the circle (and the
+        // two reveals would fight over the same clip). Cancel the opener
+        // first; `collapsing` is already set, so its end listener skips
+        // the background restore.
+        opening?.cancel()
+        opening = null
         // Transparent window: sub-pages declare windowIsTranslucent (see
         // Theme...Aurora.Translucent), so the surface has alpha and the
         // PARENT page shows through outside the shrinking circle in real
@@ -105,6 +117,9 @@ object WaterMotion {
             override fun onGlobalLayout() {
                 content.viewTreeObserver.removeOnGlobalLayoutListener(this)
                 if (content.width == 0 || content.height == 0 || !content.isAttachedToWindow) return
+                // A fast back can land before the opener even starts —
+                // don't run an open reveal over a collapse/finish.
+                if (collapsing === activity || activity.isFinishing) return
                 val cx = content.width / 2
                 val cy = content.height / 2
                 val drop = 24f * content.resources.displayMetrics.density
@@ -112,21 +127,29 @@ object WaterMotion {
                     max(cx, content.width - cx).toFloat(),
                     max(cy, content.height - cy).toFloat()
                 )
-                ViewAnimationUtils.createCircularReveal(content, cx, cy, drop, end).apply {
+                val reveal = ViewAnimationUtils.createCircularReveal(content, cx, cy, drop, end)
+                reveal.addListener(object : AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: Animator) {
+                        if (opening === reveal) opening = null
+                        // Cancelled by maybeCollapse (fast back): the
+                        // collapse owns the window background now —
+                        // restoring opaque aurora_root here would white
+                        // out the area outside its circle.
+                        if (collapsing === activity || activity.isFinishing) return
+                        // The window was transparent so the previous
+                        // screen could show outside the circle; restore
+                        // an opaque aurora background once revealed —
+                        // otherwise the (non-edge-to-edge) status bar
+                        // area stays black after the transition.
+                        activity.window.setBackgroundDrawableResource(R.color.aurora_root)
+                    }
+                })
+                reveal.apply {
                     duration = 380L
                     interpolator = DecelerateInterpolator(1.1f)
-                    addListener(object : AnimatorListenerAdapter() {
-                        override fun onAnimationEnd(animation: Animator) {
-                            // The window was transparent so the previous
-                            // screen could show outside the circle; restore
-                            // an opaque aurora background once revealed —
-                            // otherwise the (non-edge-to-edge) status bar
-                            // area stays black after the transition.
-                            activity.window.setBackgroundDrawableResource(R.color.aurora_root)
-                        }
-                    })
-                    start()
                 }
+                opening = reveal
+                reveal.start()
             }
         })
     }
