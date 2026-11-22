@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Collapse backdrop for WaterMotion (feedback 2026-11-22b: the plain
+  aurora_root read as a ~1s white flash while a page collapsed back into
+  a drop). Root + two soft radial blobs = the melt reads as dissolving
+  into the aurora surface. Radial centres are fractions of each layer's
+  bounds, so one full-size rect per blob positions it anywhere.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/aurora_root" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.86"
+                android:centerY="0.10"
+                android:endColor="@android:color/transparent"
+                android:gradientRadius="460dp"
+                android:startColor="@color/aurora_blob_cornflower_inner"
+                android:centerColor="@color/aurora_blob_cornflower_outer"
+                android:type="radial" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.10"
+                android:centerY="0.94"
+                android:endColor="@android:color/transparent"
+                android:gradientRadius="440dp"
+                android:startColor="@color/aurora_blob_magenta_inner"
+                android:centerColor="@color/aurora_blob_magenta_outer"
+                android:type="radial" />
+        </shape>
+    </item>
+
+</layer-list>

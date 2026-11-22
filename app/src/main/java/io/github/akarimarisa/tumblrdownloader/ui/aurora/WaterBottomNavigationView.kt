@@ -162,6 +162,8 @@ class WaterBottomNavigationView @JvmOverloads constructor(
 
     private fun lerp(a: Float, b: Float, t: Float): Float = a + (b - a) * t
 
+    private fun smoothstep(t: Float): Float = t * t * (3f - 2f * t)
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (width == 0 || height == 0) return
@@ -223,7 +225,13 @@ class WaterBottomNavigationView @JvmOverloads constructor(
         }
 
         val stretch = ((w - pillW) / pillW).coerceIn(0f, 1f)
-        val neckHalf = ry * (1f - 0.62f * stretch)
+        // Distance-adaptive neck (feedback 2026-11-22b): far jumps get a
+        // WIDER bridge so the shape never reads as two balls on a string —
+        // adjacent tabs keep a visible pinch, cross-two-tabs opens up to
+        // near-full height. Smoothstep keeps it continuous at rest.
+        val ss = smoothstep(stretch.coerceIn(0f, 0.4f) / 0.4f)   // 0..1 over the first 40%
+        val neckRatio = (1f - ss) + ss * (0.50f + 0.40f * minOf(stretch / 2f, 1f))
+        val neckHalf = ry * neckRatio
         val leftC = l + rxL
         val rightC = rEdge - rxR
         val midX = (leftC + rightC) / 2f

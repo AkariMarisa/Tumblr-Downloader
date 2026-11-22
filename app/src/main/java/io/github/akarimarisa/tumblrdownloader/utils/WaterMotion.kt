@@ -58,10 +58,12 @@ object WaterMotion {
         if (!content.isAttachedToWindow || content.width == 0 || content.height == 0) return false
 
         collapsing = activity
-        // Keep the window's aurora_root background (NOT transparent): the
-        // previous activity's surface may already be released during a
-        // finish, which made the area outside the circle black in testing.
-        // With an opaque root the page melts into a same-coloured surface.
+        // Aurora surface as the melt backdrop: windowBackground (flat
+        // aurora_root, nearly white) showed as a ~1s white flash while
+        // collapsing (feedback 2026-11-22b). The blob layer makes the
+        // shrink read as dissolving into the aurora water. The activity
+        // is finishing, so no restore is needed.
+        activity.window.setBackgroundDrawableResource(R.drawable.aurora_collapse_bg)
         val cx = content.width / 2
         val cy = content.height / 2
         val start = hypot(
