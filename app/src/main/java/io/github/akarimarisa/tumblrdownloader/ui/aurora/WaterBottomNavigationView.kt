@@ -17,18 +17,19 @@ import kotlin.math.sin
 
 /**
  * Bottom navigation whose active indicator squeezes to its target like a
- * drop of liquid pushed through a narrow gap (fluid pass v3, 2026-11-22).
+ * drop of liquid dragged through a narrow gap (fluid pass v4, 2026-11-22).
  *
- * Two-edge elastic squeeze (Google's ElasticTabIndicatorInterpolator +
- * Fluid Tab Bar lead/trail pattern): the leading edge eases out, the
- * trailing edge lags, and — the part the user asked for — the bridge
- * between them PINCHES into a thin neck in the middle while both end
- * lobes keep their full pill shape (the highlighted-tab background stays
- * intact). After landing the pill rebounds with a small decaying wobble.
- *
- * Duration is the system-norm 300 ms (AOSP transitions run
- * config_short/mediumAnimTime), and as a ValueAnimator it automatically
- * honours the system animator-duration scale.
+ * Shape language (from three feedback rounds):
+ *  - rest: a WIDE 92x64 stadium (加宽, not a circle) covering icon+label
+ *  - flight: two-edge elastic squeeze (ElasticTabIndicatorInterpolator):
+ *    leading edge eases out, trailing lags, and the lobes go asymmetric —
+ *    head swells, tail shrinks (a dragged droplet)
+ *  - the bridge neck is pinched, and both sides are TWO cubics meeting
+ *    at the valley with a horizontal tangent, joined to the lobes with
+ *    horizontal tangents at their crowns: fully G1 smooth, no hard corners
+ *  - landing: small decaying rebound wobble
+ *  - duration 300ms (system-norm); ValueAnimator honours the system
+ *    animator-duration scale automatically
  *
  * Drawn in [onDraw] (after the bar background, before the item children);
  * the Material active indicator is transparent in the theme.
@@ -42,13 +43,12 @@ class WaterBottomNavigationView @JvmOverloads constructor(
     private val density = resources.displayMetrics.density
     private fun dp(v: Float): Float = v * density
 
-    // Highlight covers icon + label (user suggestion 2026-11-22): a 56dp
-    // round blob reads as a droplet, not an icon chip.
-    private val pillW = dp(72f)
-    private val pillH = dp(68f)
+    private val pillW = dp(92f)
+    private val pillH = dp(64f)
     private val pillCy = dp(38f)
     private val morphMs = 300L     // system-norm speed
     private val settleMs = 240L    // rebound wobble
+    private val lobeSwing = 0.20f  // head-swell / tail-shrink while flying
 
     // Current drawn edges (absolute x).
     private var leftX = 0f
@@ -61,6 +61,7 @@ class WaterBottomNavigationView @JvmOverloads constructor(
     private var currentIndex = 0
     private var morphT = 1f         // 1 = morph finished
     private var settleT = 1f        // 1 = rebound finished
+    private var movingRight = true
     private var morph: ValueAnimator? = null
     private var settle: ValueAnimator? = null
 
@@ -118,6 +119,7 @@ class WaterBottomNavigationView @JvmOverloads constructor(
         fromRight = rightX
         toLeft = targetL
         toRight = targetR
+        movingRight = toLeft >= fromLeft
         currentIndex = index
         morph?.cancel()
         settle?.cancel()
@@ -202,37 +204,69 @@ class WaterBottomNavigationView @JvmOverloads constructor(
             shaderRight = rEdge
         }
 
-        // rx/ry slightly different: a near-circle that still contains the
-        // 4-character label at its lower edge (56dp circle clipped it).
-        val rx = pillW / 2f
-        val ry = pillH / 2f
+        val ry = pillH / 2f                      // vertical cap radius (64dp pill)
+        val baseRx = ry                          // rest: stadium caps = semicircles
         if (w <= pillW + 0.5f) {
-            // Rest / near-rest: plain pill.
+            // Rest / near-rest: wide stadium.
             canvas.drawRoundRect(l, pillCy - ry, rEdge, pillCy + ry, ry, ry, pillPaint)
-        } else {
-            // Liquid bridge: two full lobes + pinched neck.
-            val leftC = l + rx
-            val rightC = rEdge - rx
-            val stretch = ((w - pillW) / pillW).coerceIn(0f, 1f)
-            val neckHalf = ry * (1f - 0.66f * stretch)
-            val dx = rightC - leftC
-            bridgePath.reset()
-            bridgePath.moveTo(leftC, pillCy - ry)
-            bridgePath.cubicTo(
-                leftC + dx * 0.38f, pillCy - neckHalf,
-                rightC - dx * 0.38f, pillCy - neckHalf,
-                rightC, pillCy - ry
-            )
-            bridgePath.arcTo(rightC - rx, pillCy - ry, rightC + rx, pillCy + ry, -90f, 180f, false)
-            bridgePath.cubicTo(
-                rightC - dx * 0.38f, pillCy + neckHalf,
-                leftC + dx * 0.38f, pillCy + neckHalf,
-                leftC, pillCy + ry
-            )
-            bridgePath.arcTo(leftC - rx, pillCy - ry, leftC + rx, pillCy + ry, 90f, 180f, false)
-            bridgePath.close()
-            canvas.drawPath(bridgePath, pillPaint)
+            return
         }
+
+        // --- Liquid bridge ---
+        // Head/tail asymmetry while flying: the side we travel toward
+        // swells, the side we leave shrinks (a dragged droplet).
+        val fly = sin(PI.toFloat() * morphT)      // 0 at rest, 1 mid-flight
+        val (rxL, rxR) = if (movingRight) {
+            baseRx * (1f - lobeSwing * fly) to baseRx * (1f + lobeSwing * fly)
+        } else {
+            baseRx * (1f + lobeSwing * fly) to baseRx * (1f - lobeSwing * fly)
+        }
+
+        val stretch = ((w - pillW) / pillW).coerceIn(0f, 1f)
+        val neckHalf = ry * (1f - 0.62f * stretch)
+        val leftC = l + rxL
+        val rightC = rEdge - rxR
+        val midX = (leftC + rightC) / 2f
+        val dl = midX - leftC
+        val dr = rightC - midX
+
+        bridgePath.reset()
+        // Top side: crown of left lobe -> valley (horizontal tangents at
+        // BOTH the crowns and the valley: G1 smooth, no kinks) -> crown
+        // of right lobe.
+        bridgePath.moveTo(leftC, pillCy - ry)
+        bridgePath.cubicTo(
+            leftC + dl * 0.50f, pillCy - ry,        // leaves the crown horizontally
+            midX - dl * 0.30f, pillCy - neckHalf,    // arrives at the valley horizontally
+            midX, pillCy - neckHalf
+        )
+        bridgePath.cubicTo(
+            midX + dr * 0.30f, pillCy - neckHalf,
+            rightC - dr * 0.50f, pillCy - ry,
+            rightC, pillCy - ry
+        )
+        // Right lobe (asymmetric cap).
+        bridgePath.arcTo(
+            rightC - rxR, pillCy - ry, rightC + rxR, pillCy + ry,
+            -90f, 180f, false
+        )
+        // Bottom side (mirror), back to the left lobe.
+        bridgePath.cubicTo(
+            rightC - dr * 0.50f, pillCy + ry,
+            midX + dr * 0.30f, pillCy + neckHalf,
+            midX, pillCy + neckHalf
+        )
+        bridgePath.cubicTo(
+            midX - dl * 0.30f, pillCy + neckHalf,
+            leftC + dl * 0.50f, pillCy + ry,
+            leftC, pillCy + ry
+        )
+        bridgePath.arcTo(
+            leftC - rxL, pillCy - ry, leftC + rxL, pillCy + ry,
+            90f, 180f, false
+        )
+        bridgePath.close()
+        canvas.drawPath(bridgePath, pillPaint)
     }
 
     override fun onDetachedFromWindow() {
