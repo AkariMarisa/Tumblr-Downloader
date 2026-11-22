@@ -13,25 +13,31 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import io.github.akarimarisa.tumblrdownloader.R
 import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.min
 import kotlin.math.sin
 
 /**
  * Bottom navigation indicator that behaves like a living drop / slime
- * (fluid pass v7, 2026-11-22 — final shape iteration):
+ * (fluid pass v8, 2026-11-22 — continuous deformation model):
  *
- * 1. departure: the pill starts as one piece and the head eases out
- *    first (lead/trail sine easing from ElasticTabIndicatorInterpolator)
- * 2. filament: between ~0.05 and 0.3 the neck THINS to a slim strand
- *    (the liquid being pulled), then
- * 3. full band: by ~0.62 it swells into ONE wide strip — width boosted by
- *    tab distance and by speed (velocity surge; the body also sloshes
- *    beyond its endpoints mid-flight)
- * 4. impact: the head overshoots the target by ~14% of travel (momentum),
- *    then the settle phase reels the edges back (reaction) while the
- *    width squashes first and bulges — the rebound jelly feel.
+ * 1. departure: the pill leaves as one piece, head eases out first
+ * 2. filament: an early waist pinches in (deeper on FAR jumps, offset
+ *    toward the trailing side like dragged liquid) — never thinner than
+ *    60% of full height
+ * 3. full band: by ~0.64 the waist is gone and the whole thing is ONE
+ *    wide strip; width is boosted by tab distance + velocity surge (the
+ *    body sloshes beyond its endpoints mid-flight)
+ * 4. impact: the head overshoots the target by ~14% of travel, the
+ *    settle phase reels the edges back while the width squashes first
+ *    and bulges — rebound jelly feel.
  *
- * System-norm 300ms morph + 240ms settle; ValueAnimator honours the
+ * The waist depth is ZERO at rest AND at both ends of the timeline, so
+ * the path degenerates smoothly into the stadium capsule — there is no
+ * branch between "bridge" and "capsule" to snap across (feedback:
+ * 最后变成胶囊直接就变了). Depth is geometry-driven (actual stretch) and
+ * distance-modulated, not a fixed scripted strand (feedback: 收缩太细、
+ * 没有动态感).
+ *
+ * System-norm 300ms morph + 260ms settle; ValueAnimator honours the
  * system animator-duration scale. Drawn between the bar background and
  * the item children; the Material indicator is transparent in the theme.
  */
@@ -69,6 +75,8 @@ class WaterBottomNavigationView @JvmOverloads constructor(
     private var morphT = 1f
     private var settleT = 1f
     private var movingRight = true
+    /** 0 = adjacent hop, 1 = cross-two-tabs — modulates waist depth. */
+    private var dist01 = 0.5f
     private var morph: ValueAnimator? = null
     private var settle: ValueAnimator? = null
 
@@ -133,6 +141,9 @@ class WaterBottomNavigationView @JvmOverloads constructor(
         val fromC = (fromLeft + fromRight) / 2f
         movingRight = c >= fromC
         val travel = kotlin.math.abs(c - fromC)
+        // Distance class for the waist: adjacent hop vs cross-two-tabs.
+        val itemW = width.toFloat() / (if (menu.size() > 0) menu.size() else 3)
+        dist01 = (travel / (2f * itemW)).coerceIn(0f, 1f)
         // Impact targets: momentum carries the head PAST the target; the
         // body follows a little. Settle reels both back (= reaction).
         restLeft = targetL
@@ -193,7 +204,6 @@ class WaterBottomNavigationView @JvmOverloads constructor(
 
         // ---- edge position: morph (with surge) -> impact reel-in ----
         val phase = morphT
-        val surge: Float
         if (phase < 1f) {
             val lead = easeLead(phase)
             val trail = easeTrail(phase)
@@ -204,7 +214,7 @@ class WaterBottomNavigationView @JvmOverloads constructor(
                 leftX = lerp(fromLeft, toLeft, lead)
                 rightX = lerp(fromRight, toRight, trail)
             }
-            surge = sin(PI.toFloat() * phase)
+            val surge = sin(PI.toFloat() * phase)
             // Velocity slosh: beyond the endpoints mid-flight.
             val headExtra = 0.10f * pillW * surge
             val tailExtra = 0.07f * pillW * surge
@@ -219,7 +229,6 @@ class WaterBottomNavigationView @JvmOverloads constructor(
             val e = easeOutCubic(settleT.coerceIn(0f, 1f))
             leftX = lerp(toLeft, restLeft, e)
             rightX = lerp(toRight, restRight, e)
-            surge = 0f
         }
 
         // Jelly width about the centre.
@@ -244,21 +253,27 @@ class WaterBottomNavigationView @JvmOverloads constructor(
 
         val ry = pillH / 2f
         val baseRx = ry
-        if (w <= pillW + 0.5f) {
-            canvas.drawRoundRect(l, pillCy - ry, rEdge, pillCy + ry, ry, ry, pillPaint)
-            return
-        }
 
-        // ---- staged neck (life-cycle of the pull) ----
-        // fat: distance-adaptive + speed surge (the "one long band" phase)
+        // ---- continuous waist (v8) ---------------------------------
+        // Depth is 0 at rest AND at both ends of the timeline: the path
+        // then degenerates into the exact stadium capsule, so there is
+        // NO branch to snap across when the stretch ends (feedback:
+        // 动画最后变成胶囊直接就变了 — the old w<=pillW switch jumped
+        // from a half-height waist to a full capsule in one frame).
         val stretch = ((w - pillW) / pillW).coerceIn(0f, 1f)
-        val fat = minOf(0.95f, 0.50f + 0.40f * min(stretch / 2f, 1f) + 0.16f * surge)
-        // dip: smooth thin strand around 0.3, gone again by ~0.62
-        val dipIn = smoothstep(((phase - 0.05f) / 0.25f).coerceIn(0f, 1f))
-        val dipOut = smoothstep(((phase - 0.30f) / 0.32f).coerceIn(0f, 1f))
-        val dip = dipIn * (1f - dipOut)
-        val strand = 0.45f
-        val neckRatio = if (phase >= 1f) fat else fat + (strand - fat) * dip
+        // Time window: pinches early, fully released by ~0.64 (then the
+        // "one long strip" phase has no waist at all).
+        val dipIn = smoothstep(((phase - 0.03f) / 0.15f).coerceIn(0f, 1f))
+        val dipOut = smoothstep(((0.64f - phase) / 0.34f).coerceIn(0f, 1f))
+        val window = dipIn * dipOut
+        // Geometry gate: no stretch -> no waist (rest stays a capsule
+        // even if the window is open).
+        val gate = smoothstep((stretch / 0.18f).coerceIn(0f, 1f))
+        // Distance modulation: a far jump pulls a deeper waist than an
+        // adjacent hop, so no two switches deform the same way.
+        // Floor 0.60 (was a fixed 0.45 = too thin, no life).
+        val depth = 0.40f * window * gate * (0.55f + 0.45f * dist01)
+        val neckRatio = 1f - depth
         val neckHalf = ry * neckRatio
 
         // Head/tail asymmetry (dragged droplet).
