@@ -41,6 +41,7 @@ updated: "2026-11-18"
    - 顶部 TabLayout+ViewPager2 保留结构，指示改设计稿样式；或按设计稿评估是否需要 Fragment 切换
    - `MediaPreviewDialog` → `BottomSheetDialogFragment`（复用现有状态/回调，只动 UI 壳；**旋转行 3.7 是高危回归点**）
    - 设置页加行与入口（**主题切换位于「设置 → 界面」分类菜单内**，2026-11-22 用户定：主题设置放到界面菜单里 —— C5 曾短暂上移到主页面分段器，已按要求移回）
+   - **设置 = 主 pager 第三页**（2026-11-22 用户定：做成与下载/下载列表平级的一级界面，底栏就地切页不再 startActivity；`SettingsActivity` 已删除，改为 `SettingsFragment`；分类仍下钻 `SettingsDetailActivity` —— F-Droid 单页过密的评审结论要保住）
 3. **窗口纪律**：
    - **冻结打 tag**（不发版）；真要紧急发版 → 从最后一个 tag 拉 release 分支摘修复
    - 期间 master 若进功能 PR → **每周** `git merge origin/master` 进本分支（只 merge 不 rebase，历史已推送）；冲突当场解决不积压

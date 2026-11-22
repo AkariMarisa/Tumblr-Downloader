@@ -23,7 +23,7 @@ import io.github.akarimarisa.tumblrdownloader.TumblrDownloaderApplication
 import io.github.akarimarisa.tumblrdownloader.databinding.ActivityMainBinding
 import io.github.akarimarisa.tumblrdownloader.model.DownloadStatus
 import io.github.akarimarisa.tumblrdownloader.ui.auth.TumblrLoginActivity
-import io.github.akarimarisa.tumblrdownloader.ui.settings.SettingsActivity
+import io.github.akarimarisa.tumblrdownloader.ui.settings.SettingsFragment
 import io.github.akarimarisa.tumblrdownloader.utils.ClipboardDedupe
 import io.github.akarimarisa.tumblrdownloader.utils.DownloadUtils
 import io.github.akarimarisa.tumblrdownloader.utils.LocaleHelper
@@ -148,8 +148,11 @@ class MainActivity : AppCompatActivity(), AccountSheet.Listener {
 
         binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
-                binding.bottomNav.selectedItemId =
-                    if (position == 1) R.id.nav_downloads else R.id.nav_download
+                binding.bottomNav.selectedItemId = when (position) {
+                    1 -> R.id.nav_downloads
+                    2 -> R.id.nav_settings
+                    else -> R.id.nav_download
+                }
             }
         })
 
@@ -285,10 +288,10 @@ class MainActivity : AppCompatActivity(), AccountSheet.Listener {
                     true
                 }
                 R.id.nav_settings -> {
-                    // Settings is its own Activity: launch it on top and keep
-                    // the current tab selected (return false).
-                    startActivity(Intent(this, SettingsActivity::class.java))
-                    false
+                    // First-level page like the other two tabs (2026-11-22:
+                    // 设置做成一级界面) — switch in place, no Activity jump.
+                    binding.viewPager.currentItem = 2
+                    true
                 }
                 else -> false
             }
@@ -554,10 +557,11 @@ class MainActivity : AppCompatActivity(), AccountSheet.Listener {
     }
 
     inner class MainPagerAdapter(activity: MainActivity) : androidx.viewpager2.adapter.FragmentStateAdapter(activity) {
-        override fun getItemCount(): Int = 2
+        override fun getItemCount(): Int = 3
         override fun createFragment(position: Int) = when (position) {
             0 -> DownloadFragment()
-            else -> DownloadsFragment()
+            1 -> DownloadsFragment()
+            else -> SettingsFragment()
         }
     }
 }
