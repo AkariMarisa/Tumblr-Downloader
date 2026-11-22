@@ -278,7 +278,7 @@ class MainActivity : AppCompatActivity(), AccountSheet.Listener {
 
     private fun setupNavigation() {
         binding.bottomNav.setOnItemSelectedListener { item ->
-            when (item.itemId) {
+            val handled = when (item.itemId) {
                 R.id.nav_download -> {
                     binding.viewPager.currentItem = 0
                     true
@@ -295,6 +295,19 @@ class MainActivity : AppCompatActivity(), AccountSheet.Listener {
                 }
                 else -> false
             }
+            if (handled) {
+                // Droplet leap: the pill jumps to this item like a water
+                // drop (fluid pass 2026-11-22). Fires for pager-driven
+                // selections too — this listener is the single funnel.
+                binding.bottomNav.leapTo(
+                    when (item.itemId) {
+                        R.id.nav_download -> 0
+                        R.id.nav_downloads -> 1
+                        else -> 2
+                    }
+                )
+            }
+            handled
         }
         binding.ivAvatar.setOnClickListener { openAccountSheet() }
     }

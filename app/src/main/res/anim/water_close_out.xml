@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sub-page CLOSE exit (back): the current screen falls away like a
+     droplet dropping off the surface. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <translate
+        android:duration="280"
+        android:fromYDelta="0"
+        android:interpolator="@android:interpolator/fast_out_linear_in"
+        android:toYDelta="30%p" />
+
+    <scale
+        android:duration="280"
+        android:fromXScale="1.0"
+        android:fromYScale="1.0"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:toXScale="0.95"
+        android:toYScale="0.95" />
+
+    <alpha
+        android:duration="240"
+        android:fromAlpha="1.0"
+        android:toAlpha="0.0" />
+</set>

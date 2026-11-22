@@ -1,5 +1,6 @@
 package io.github.akarimarisa.tumblrdownloader.ui.aurora
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Matrix
@@ -8,8 +9,10 @@ import android.graphics.RectF
 import android.graphics.SweepGradient
 import android.util.AttributeSet
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import androidx.core.content.ContextCompat
 import io.github.akarimarisa.tumblrdownloader.R
+import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -39,12 +42,45 @@ class RingProgressView @JvmOverloads constructor(
 
     private var sweepShader: SweepGradient? = null
 
-    /** 0f..1f; values outside are clamped. */
+    /** 0f..1f; values outside are clamped. Animated — the arc eases to
+     *  each new target instead of jumping (fluid pass 2026-11-22). */
     var progress: Float = 0f
         set(value) {
-            field = value.coerceIn(0f, 1f)
-            invalidate()
+            val target = value.coerceIn(0f, 1f)
+            if (field == target) return
+            field = target
+            animateShown(target)
         }
+
+    /** The value actually drawn; eases toward [progress]. */
+    private var shown = 0f
+    private var progressAnim: ValueAnimator? = null
+
+    private fun animateShown(target: Float) {
+        progressAnim?.cancel()
+        if (!isAttachedToWindow || windowVisibility != VISIBLE ||
+            abs(target - shown) < 0.004f
+        ) {
+            shown = target
+            invalidate()
+            return
+        }
+        val start = shown
+        progressAnim = ValueAnimator.ofFloat(start, target).apply {
+            duration = 300L
+            interpolator = DecelerateInterpolator()
+            addUpdateListener {
+                shown = it.animatedValue as Float
+                invalidate()
+            }
+        }.also { it.start() }
+    }
+
+    override fun onDetachedFromWindow() {
+        progressAnim?.cancel()
+        progressAnim = null
+        super.onDetachedFromWindow()
+    }
 
     init {
         attrs?.let {
@@ -96,9 +132,9 @@ class RingProgressView @JvmOverloads constructor(
         trackPaint.strokeWidth = stroke
         arcPaint.strokeWidth = stroke
         canvas.drawCircle(cx, cy, radius, trackPaint)
-        if (progress > 0f) {
+        if (shown > 0f) {
             val bounds = RectF(cx - radius, cy - radius, cx + radius, cy + radius)
-            canvas.drawArc(bounds, -90f, progress * 360f, false, arcPaint)
+            canvas.drawArc(bounds, -90f, shown * 360f, false, arcPaint)
         }
     }
 }

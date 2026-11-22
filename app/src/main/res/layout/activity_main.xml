@@ -41,7 +41,7 @@
             android:scaleType="centerCrop" />
     </LinearLayout>
 
-    <com.google.android.material.bottomnavigation.BottomNavigationView
+    <io.github.akarimarisa.tumblrdownloader.ui.aurora.WaterBottomNavigationView
         android:id="@+id/bottomNav"
         style="@style/Widget.TumblrDownloader.Aurora.NavigationBar"
         android:layout_width="match_parent"

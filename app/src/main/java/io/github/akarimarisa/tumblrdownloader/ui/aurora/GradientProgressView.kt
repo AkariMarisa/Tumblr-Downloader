@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import androidx.core.content.ContextCompat
 import io.github.akarimarisa.tumblrdownloader.R
 import kotlin.math.abs
@@ -34,12 +35,39 @@ class GradientProgressView @JvmOverloads constructor(
     private var fillShader: Shader? = null
     private var lastShaderWidth = -1f
 
-    /** 0f..1f; values outside are clamped. */
+    /** 0f..1f; values outside are clamped. Animated — the bar eases to
+     *  each new target instead of jumping (fluid pass 2026-11-22). */
     var progress: Float = 0f
         set(value) {
-            field = value.coerceIn(0f, 1f)
-            invalidate()
+            val target = value.coerceIn(0f, 1f)
+            if (field == target) return
+            field = target
+            animateShown(target)
         }
+
+    /** The value actually drawn; eases toward [progress]. */
+    private var shown = 0f
+    private var progressAnim: ValueAnimator? = null
+
+    private fun animateShown(target: Float) {
+        progressAnim?.cancel()
+        if (!isAttachedToWindow || windowVisibility != VISIBLE ||
+            abs(target - shown) < 0.004f
+        ) {
+            shown = target
+            invalidate()
+            return
+        }
+        val start = shown
+        progressAnim = ValueAnimator.ofFloat(start, target).apply {
+            duration = 280L
+            interpolator = DecelerateInterpolator()
+            addUpdateListener {
+                shown = it.animatedValue as Float
+                invalidate()
+            }
+        }.also { it.start() }
+    }
 
     /**
      * Indeterminate sweep for the blog-card scanning phase (API-compatible
@@ -115,6 +143,8 @@ class GradientProgressView @JvmOverloads constructor(
     override fun onDetachedFromWindow() {
         sweepAnimator?.cancel()
         sweepAnimator = null
+        progressAnim?.cancel()
+        progressAnim = null
         super.onDetachedFromWindow()
     }
 
@@ -136,7 +166,7 @@ class GradientProgressView @JvmOverloads constructor(
             return
         }
 
-        val fillWidth = w * progress
+        val fillWidth = w * shown
         if (fillWidth <= 0f) return
         if (fillShader == null || abs(fillWidth - lastShaderWidth) > 0.5f) {
             fillShader = LinearGradient(

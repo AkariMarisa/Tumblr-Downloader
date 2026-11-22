@@ -29,6 +29,7 @@
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowAnimationStyle">@style/Anim.Water.Activity</item>
         <!-- System scrim behind the 3-button keys painted the nav strip
              opaque white on light themes (feedback 2026-11-20b) -->
         <item name="android:enforceNavigationBarContrast">false</item>
@@ -115,11 +116,25 @@
         <item name="labelVisibilityMode">labeled</item>
     </style>
 
-    <!-- Active indicator: pill behind the selected icon (Material 1.11 uses
-         android:color + shapeAppearance on Widget...BottomNavigationView.ActiveIndicator) -->
+    <!-- Active indicator: our WaterBottomNavigationView draws its own
+         leaping droplet. NOTE: inside the ActiveIndicator style the
+         color item is android:color (not indicatorColor — using that
+         name silently left the Material default indicator visible on
+         top of our pill, 2026-11-22). -->
     <style name="Widget.TumblrDownloader.Aurora.NavigationBar.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">@color/aurora_gradient_mid</item>
+        <item name="android:color">@android:color/transparent</item>
         <item name="shapeAppearance">@style/ShapeAppearanceOverlay.TumblrDownloader.Aurora.Pill</item>
+    </style>
+
+    <!-- ============ Water animations (fluid pass, 2026-11-22) ============
+         Sub-page transitions read as a droplet: entering screens drop in
+         with a bounce, leaving screens fall away; the previous screen
+         rises back to the surface. Applied globally via the theme. -->
+    <style name="Anim.Water.Activity" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/water_open_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/water_open_out</item>
+        <item name="android:activityCloseEnterAnimation">@anim/water_close_in</item>
+        <item name="android:activityCloseExitAnimation">@anim/water_close_out</item>
     </style>
 
     <!-- Switch (trackStroke* not available in Material 1.11) -->
