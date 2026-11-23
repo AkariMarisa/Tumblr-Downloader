@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -29,6 +28,7 @@ import io.github.akarimarisa.tumblrdownloader.utils.BlogFeedParser
 import io.github.akarimarisa.tumblrdownloader.utils.LocaleHelper
 import io.github.akarimarisa.tumblrdownloader.utils.LocalizedToast
 import io.github.akarimarisa.tumblrdownloader.utils.TumblrParser
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 class DownloadFragment : Fragment() {
@@ -48,8 +48,14 @@ class DownloadFragment : Fragment() {
     private val viewModel: MainViewModel by activityViewModels()
 
     private var loginLaunchPending = false
-    private var previewDialog: AlertDialog? = null
-    private var previewDialogId: String? = null
+
+    /**
+     * Id of the picker request a sheet has already been shown for. The
+     * sheet itself lives in [childFragmentManager] (survives rotation with
+     * its selection), so this only dedupes a pending/committed show that
+     * [findFragmentByTag] cannot see yet.
+     */
+    private var previewSheetId: String? = null
 
     private fun toastContext() = LocaleHelper.contextForAppLocale(requireContext())
 
@@ -161,31 +167,29 @@ class DownloadFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.mediaPreview.collect { request ->
+                    val fm = childFragmentManager
                     // A null request means the picker was confirmed/cancelled
                     // (possibly from a previous view instance) — close ours.
                     if (request == null) {
-                        previewDialog?.dismiss()
-                        previewDialog = null
-                        previewDialogId = null
+                        previewSheetId = null
+                        (fm.findFragmentByTag(MediaPreviewSheet.TAG) as? MediaPreviewSheet)
+                            ?.dismissAllowingStateLoss()
                         return@collect
                     }
-                    // Already showing this exact request (e.g. a StateFlow
-                    // re-emission after rotation) — don't stack dialogs.
-                    if (request.id == previewDialogId) return@collect
+                    // Same request already handled (StateFlow re-emission,
+                    // or the sheet was restored across rotation) — don't stack.
+                    val existing = fm.findFragmentByTag(MediaPreviewSheet.TAG) as? MediaPreviewSheet
+                    if (existing != null && existing.requestId == request.id) {
+                        previewSheetId = request.id
+                        return@collect
+                    }
+                    if (request.id == previewSheetId) return@collect
 
                     showLoading(false)
-                    previewDialog?.dismiss()
-                    previewDialogId = request.id
-                    previewDialog = MediaPreviewDialog(
-                        requireContext(),
-                        request,
-                        onConfirm = { indices ->
-                            viewModel.confirmMediaPreview(request.id, indices)
-                        },
-                        onCancel = {
-                            viewModel.cancelMediaPreview(request.id)
-                        }
-                    ).show()
+                    existing?.dismissAllowingStateLoss()
+                    previewSheetId = request.id
+                    MediaPreviewSheet.newInstance(request.id)
+                        .show(fm, MediaPreviewSheet.TAG)
                 }
             }
         }
@@ -232,16 +236,20 @@ class DownloadFragment : Fragment() {
             return
         }
         val t = toastContext()
-        AlertDialog.Builder(t)
+        val labels = arrayOf(
+            t.getString(R.string.blog_media_filter_all),
+            t.getString(R.string.blog_media_filter_images),
+            t.getString(R.string.blog_media_filter_videos)
+        )
+        // Mockup s9: single-choice radios + explicit Start/Cancel (was a
+        // tap-a-row-to-start list; user approved the two-step change
+        // 2026-11-23). Default stays "Images and videos".
+        var chosen = 0
+        MaterialAlertDialogBuilder(t)
             .setTitle(R.string.blog_media_filter_dialog_title)
-            .setItems(
-                arrayOf(
-                    t.getString(R.string.blog_media_filter_all),
-                    t.getString(R.string.blog_media_filter_images),
-                    t.getString(R.string.blog_media_filter_videos)
-                )
-            ) { _, which ->
-                startBlogDownload(url, mediaFilterChoices[which])
+            .setSingleChoiceItems(labels, chosen) { _, which -> chosen = which }
+            .setPositiveButton(R.string.blog_media_filter_start) { _, _ ->
+                startBlogDownload(url, mediaFilterChoices[chosen])
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
@@ -265,7 +273,7 @@ class DownloadFragment : Fragment() {
 
     private fun promptConfirmLong(event: BlogEvent.ConfirmLongBlog) {
         val t = toastContext()
-        AlertDialog.Builder(t)
+        MaterialAlertDialogBuilder(t)
             .setTitle(R.string.blog_confirm_long_title)
             .setMessage(
                 t.resources.getQuantityString(
@@ -294,11 +302,10 @@ class DownloadFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        // Do not call cancelMediaPreview here: a rotation recreates the view
-        // and the StateFlow re-delivers the same request so the picker reappears.
-        previewDialog?.dismiss()
-        previewDialog = null
-        previewDialogId = null
+        // Do not call cancelMediaPreview here and do NOT dismiss the sheet:
+        // both survive a rotation (the sheet via childFragmentManager with
+        // its saved selection, the request via the ViewModel StateFlow) so
+        // the picker reappears — test row 3.7.
         _binding = null
     }
 }

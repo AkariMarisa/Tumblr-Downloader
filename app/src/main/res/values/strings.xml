@@ -191,6 +191,7 @@
     <string name="blog_media_filter_all">Images and videos</string>
     <string name="blog_media_filter_images">Images only</string>
     <string name="blog_media_filter_videos">Videos only</string>
+    <string name="blog_media_filter_start">Start</string>
     <string name="blog_confirm_long_title">Download this blog?</string>
     <plurals name="blog_confirm_long_message">
         <item quantity="one">“%1$s” has about %2$d post (%3$d+ page requests). This will take a while and may be rate-limited. Continue?</item>

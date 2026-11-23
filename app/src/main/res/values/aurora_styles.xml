@@ -51,6 +51,13 @@
         <item name="cornerSize">24dp</item>
     </style>
 
+    <!-- Media picker thumbnail: top corners follow the card (16dp). -->
+    <style name="ShapeAppearanceOverlay.TumblrDownloader.Aurora.Thumb" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">16dp</item>
+        <item name="cornerSizeTopRight">16dp</item>
+    </style>
+
     <style name="ShapeAppearanceOverlay.TumblrDownloader.Aurora.Sheet" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">28dp</item>

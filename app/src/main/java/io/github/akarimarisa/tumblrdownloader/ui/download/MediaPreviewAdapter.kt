@@ -89,7 +89,9 @@ class MediaPreviewAdapter(
         }
 
         fun bindSelection(isSelected: Boolean) {
-            binding.cbSelect.isChecked = isSelected
+            binding.ivBadge.setImageResource(
+                if (isSelected) R.drawable.aurora_check_on else R.drawable.aurora_check_off
+            )
         }
 
         private fun typeLabelRes(item: ParsedTumblrMedia): Int = when (MediaPreviewSelection.kindOf(item)) {

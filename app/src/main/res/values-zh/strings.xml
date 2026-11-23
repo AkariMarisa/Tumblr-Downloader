@@ -188,6 +188,7 @@
     <string name="blog_media_filter_all">图片和视频</string>
     <string name="blog_media_filter_images">仅图片</string>
     <string name="blog_media_filter_videos">仅视频</string>
+    <string name="blog_media_filter_start">开始</string>
     <string name="blog_confirm_long_title">确定要下载该博客？</string>
     <plurals name="blog_confirm_long_message">
         <item quantity="other">“%1$s”约有 %2$d 篇帖子（预计 %3$d 页以上请求）。这需要较长时间，并可能触发频率限制。是否继续？</item>
