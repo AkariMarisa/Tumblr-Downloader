@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Window background for sub-pages after the open reveal finishes: the
+  flat aurora_root read as a dead band behind the status bar (feedback
+  round 2026-11-22: mockups show the gradient continuing up there).
+  Root + one cornflower glow top-right, matching AuroraBackgroundView's
+  first blob. Blob tokens are theme-invariant (the lava lamp uses the
+  same colors in both themes), so one file serves day and night.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/aurora_root" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.78"
+                android:centerY="0.06"
+                android:gradientRadius="520dp"
+                android:startColor="@color/aurora_blob_cornflower_inner"
+                android:endColor="@android:color/transparent"
+                android:type="radial" />
+        </shape>
+    </item>
+
+</layer-list>

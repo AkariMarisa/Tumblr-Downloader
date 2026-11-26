@@ -1,25 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One onboarding page (mockup s4): glass illustration card holding a
+     gradient circle badge with the page emoji, then title + body. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
     android:padding="32dp">
 
-    <TextView
-        android:id="@+id/tvEmoji"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textSize="64sp" />
+    <com.google.android.material.card.MaterialCardView
+        style="@style/Widget.TumblrDownloader.Aurora.Card"
+        android:layout_width="240dp"
+        android:layout_height="240dp"
+        app:contentPadding="0dp">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <!-- Gradient circle badge (mockup s4 center icon). -->
+            <View
+                android:id="@+id/vBadgeCircle"
+                android:layout_width="150dp"
+                android:layout_height="150dp"
+                android:layout_gravity="center"
+                android:background="@drawable/aurora_circle_gradient" />
+
+            <TextView
+                android:id="@+id/tvEmoji"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:textSize="64sp" />
+        </FrameLayout>
+    </com.google.android.material.card.MaterialCardView>
 
     <TextView
         android:id="@+id/tvTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="20sp"
+        android:textSize="22sp"
         android:textStyle="bold"
         android:gravity="center"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="28dp"
         android:textColor="?android:textColorPrimary" />
 
     <TextView
@@ -30,6 +54,6 @@
         android:gravity="center"
         android:layout_marginTop="12dp"
         android:lineSpacingExtra="4dp"
-        android:textColor="?android:textColorSecondary" />
+        android:textColor="@color/aurora_secondary" />
 
 </LinearLayout>

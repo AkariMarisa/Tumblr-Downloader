@@ -103,14 +103,15 @@ class OnboardingActivity : AppCompatActivity() {
     private fun setupDots() {
         binding.dotsLayout.removeAllViews()
         repeat(pages.size) {
+            // Mockup s4: inactive = small grey dot, active = gradient pill.
             val tv = TextView(this).apply {
                 text = "\u25CF"
-                textSize = 12f
+                textSize = 10f
                 val lp = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 )
-                lp.setMargins(8, 0, 8, 0)
+                lp.setMargins(6, 0, 6, 0)
                 layoutParams = lp
             }
             binding.dotsLayout.addView(tv)
@@ -119,11 +120,25 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun updateDots(current: Int) {
+        val density = resources.displayMetrics.density
         for (i in 0 until binding.dotsLayout.childCount) {
             val tv = binding.dotsLayout.getChildAt(i) as TextView
-            tv.setTextColor(ContextCompat.getColor(this,
-                if (i == current) R.color.purple_500 else R.color.gray_300
-            ))
+            val active = i == current
+            val lp = tv.layoutParams as LinearLayout.LayoutParams
+            if (active) {
+                // Gradient pill: fixed size, glyph hidden behind the bg.
+                lp.width = (26 * density).toInt()
+                lp.height = (10 * density).toInt()
+                tv.text = ""
+                tv.setBackgroundResource(R.drawable.aurora_dot_pill)
+            } else {
+                lp.width = LinearLayout.LayoutParams.WRAP_CONTENT
+                lp.height = LinearLayout.LayoutParams.WRAP_CONTENT
+                tv.text = "\u25CF"
+                tv.background = null
+                tv.setTextColor(ContextCompat.getColor(this, R.color.aurora_secondary))
+            }
+            tv.layoutParams = lp
         }
     }
 

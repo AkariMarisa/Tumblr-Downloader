@@ -1,10 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- First-run onboarding (Phase 1 C7, mockup s4): aurora shell, Skip
+     top-right, illustration card + title + description per page, pill
+     page indicator, gradient Get started. -->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="?android:colorBackground">
+    android:layout_height="match_parent">
+
+    <io.github.akarimarisa.tumblrdownloader.ui.aurora.AuroraBackgroundView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <TextView
         android:id="@+id/btnSkip"
@@ -12,7 +22,7 @@
         android:layout_height="wrap_content"
         android:text="@string/onboarding_skip"
         android:textSize="16sp"
-        android:textColor="@color/gray_500"
+        android:textColor="@color/aurora_secondary"
         android:padding="16dp"
         android:clickable="true"
         android:focusable="true"
@@ -35,20 +45,21 @@
         app:layout_constraintBottom_toTopOf="@+id/btnGetStarted"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginBottom="16dp" />
+        android:layout_marginBottom="20dp" />
 
-    <Button
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btnGetStarted"
-        style="@style/Widget.MaterialComponents.Button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        style="@style/Widget.TumblrDownloader.Aurora.Button.Primary"
+        android:layout_width="0dp"
+        android:layout_height="52dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
         android:text="@string/onboarding_get_started"
+        android:textSize="15sp"
         android:visibility="gone"
-        android:paddingStart="32dp"
-        android:paddingEnd="32dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginBottom="48dp" />
+        android:layout_marginBottom="40dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

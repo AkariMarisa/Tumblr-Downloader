@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rounded card behind the login WebView (mockup s8): provides the
+     outline for android:clipToOutline so the web content is clipped to
+     rounded corners, and a matching fill while the page loads. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/aurora_glass_fill_strong" />
+    <corners android:radius="20dp" />
+</shape>

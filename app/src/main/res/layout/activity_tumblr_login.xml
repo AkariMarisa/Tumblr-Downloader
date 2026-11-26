@@ -1,16 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Tumblr login (Phase 1 C7, mockup s8): aurora shell with a hint row +
+     gradient Done pill, and the WebView floating as an inset card. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <io.github.akarimarisa.tumblrdownloader.ui.aurora.AuroraBackgroundView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <LinearLayout
         android:id="@+id/topControls"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="8dp"
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="8dp"
         android:gravity="center_vertical"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -22,13 +35,23 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/login_hint"
-            android:textSize="14sp" />
+            android:textSize="14sp"
+            android:textColor="@color/aurora_secondary"
+            android:lineSpacingExtra="2dp" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDone"
+            style="@style/Widget.TumblrDownloader.Aurora.Button.Primary"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/login_done" />
+            android:layout_height="40dp"
+            android:layout_marginStart="12dp"
+            android:minWidth="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:text="@string/login_done"
+            android:textSize="14sp" />
 
     </LinearLayout>
 
@@ -36,6 +59,11 @@
         android:id="@+id/webView"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/aurora_web_card"
+        android:clipToOutline="true"
         app:layout_constraintTop_toBottomOf="@id/topControls"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"

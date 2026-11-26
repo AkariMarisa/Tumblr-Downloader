@@ -27,6 +27,11 @@ import kotlin.math.max
  * Pair with the no-op water_open_in window anim (it only keeps the
  * window transition alive until the reveal finishes).
  * Skipped on recreation (rotation) — content shows normally then.
+ *
+ * @param windowBackground opaque background restored once the reveal
+ *   finishes (the status-bar strip must not stay transparent — it would
+ *   punch a black hole above the content). Defaults to the aurora root;
+ *   the media viewer passes black for its immersive dark shell.
  */
 object WaterMotion {
 
@@ -100,7 +105,11 @@ object WaterMotion {
         return true
     }
 
-    fun revealOnOpen(activity: Activity, savedInstanceState: Bundle?) {
+    fun revealOnOpen(
+        activity: Activity,
+        savedInstanceState: Bundle?,
+        windowBackground: Int = R.drawable.aurora_window_strip
+    ) {
         if (savedInstanceState != null) return
         val content = activity.findViewById<View>(android.R.id.content) ?: return
         // Content owns an opaque aurora background from now on: the reveal
@@ -138,10 +147,10 @@ object WaterMotion {
                         if (collapsing === activity || activity.isFinishing) return
                         // The window was transparent so the previous
                         // screen could show outside the circle; restore
-                        // an opaque aurora background once revealed —
+                        // an opaque background once revealed —
                         // otherwise the (non-edge-to-edge) status bar
                         // area stays black after the transition.
-                        activity.window.setBackgroundDrawableResource(R.color.aurora_root)
+                        activity.window.setBackgroundDrawableResource(windowBackground)
                     }
                 })
                 reveal.apply {

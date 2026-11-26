@@ -1,20 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:layout_height="match_parent">
+
+    <io.github.akarimarisa.tumblrdownloader.ui.aurora.AuroraBackgroundView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="@color/purple_700"
-        android:theme="@style/ThemeOverlay.MaterialComponents.Dark.ActionBar"
-        app:popupTheme="@style/ThemeOverlay.MaterialComponents.Light"
+        android:background="@android:color/transparent"
         app:navigationIcon="?attr/homeAsUpIndicator" />
+
+    <!-- Mockup s5: the page title sits large and bold BELOW the back
+         chevron, not inline in the toolbar. -->
+    <TextView
+        android:id="@+id/tvPageTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="2dp"
+        android:layout_marginBottom="6dp"
+        android:textSize="30sp"
+        android:textStyle="bold"
+        android:textColor="@color/aurora_ink"
+        tools:text="Download" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -28,13 +47,11 @@
 
             <!-- Card: Language -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.TumblrDownloader.Aurora.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="16dp"
-                app:cardElevation="1dp"
-                app:cardCornerRadius="12dp"
-                app:strokeWidth="0dp"
                 android:id="@+id/cardLanguage">
 
                 <LinearLayout
@@ -72,7 +89,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/choose"
-                            style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+                            style="@style/Widget.TumblrDownloader.Aurora.Button.Glass" />
 
                     </LinearLayout>
 
@@ -82,14 +99,12 @@
 
             <!-- Card: Theme -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.TumblrDownloader.Aurora.Card"
                 android:id="@+id/cardTheme"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="12dp"
-                app:cardElevation="1dp"
-                app:cardCornerRadius="12dp"
-                app:strokeWidth="0dp">
+                android:layout_marginTop="12dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -126,7 +141,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/choose"
-                            style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+                            style="@style/Widget.TumblrDownloader.Aurora.Button.Glass" />
 
                     </LinearLayout>
 
@@ -136,14 +151,12 @@
 
             <!-- Card: Download directory -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.TumblrDownloader.Aurora.Card"
                 android:id="@+id/cardDownloadDir"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="12dp"
-                app:cardElevation="1dp"
-                app:cardCornerRadius="12dp"
-                app:strokeWidth="0dp">
+                android:layout_marginTop="12dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -173,22 +186,25 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnChooseDownloadDir"
+                        style="@style/Widget.TumblrDownloader.Aurora.Button.Primary"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="48dp"
                         android:text="@string/select_download_directory"
                         android:layout_marginBottom="8dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnResetDownloadDir"
+                        style="@style/Widget.TumblrDownloader.Aurora.Button.Glass"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="48dp"
                         android:text="@string/reset_download_directory"
                         android:layout_marginBottom="8dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnOpenDownloadDir"
+                        style="@style/Widget.TumblrDownloader.Aurora.Button.Glass"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="48dp"
                         android:text="@string/open_download_directory" />
 
                 </LinearLayout>
@@ -197,14 +213,12 @@
 
             <!-- Card: Auto-detect clipboard -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.TumblrDownloader.Aurora.Card"
                 android:id="@+id/cardClipboard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="12dp"
-                app:cardElevation="1dp"
-                app:cardCornerRadius="12dp"
-                app:strokeWidth="0dp">
+                android:layout_marginTop="12dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -248,14 +262,12 @@
 
             <!-- Card: Auto-download all media (skip the pre-download picker) -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.TumblrDownloader.Aurora.Card"
                 android:id="@+id/cardAutoDownloadAll"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="8dp"
-                app:cardElevation="1dp"
-                app:cardCornerRadius="12dp"
-                app:strokeWidth="0dp">
+                android:layout_marginTop="8dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -299,14 +311,12 @@
 
             <!-- Card: Max concurrent downloads -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.TumblrDownloader.Aurora.Card"
                 android:id="@+id/cardConcurrent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="8dp"
-                app:cardElevation="1dp"
-                app:cardCornerRadius="12dp"
-                app:strokeWidth="0dp">
+                android:layout_marginTop="8dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -345,7 +355,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/choose"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+                        style="@style/Widget.TumblrDownloader.Aurora.Button.Glass" />
 
                 </LinearLayout>
 
@@ -353,14 +363,12 @@
 
             <!-- Card: Download speed limit -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.TumblrDownloader.Aurora.Card"
                 android:id="@+id/cardRateLimit"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="8dp"
-                app:cardElevation="1dp"
-                app:cardCornerRadius="12dp"
-                app:strokeWidth="0dp">
+                android:layout_marginTop="8dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -399,7 +407,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/choose"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+                        style="@style/Widget.TumblrDownloader.Aurora.Button.Glass" />
 
                 </LinearLayout>
 
@@ -407,14 +415,12 @@
 
             <!-- Card: Image quality -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.TumblrDownloader.Aurora.Card"
                 android:id="@+id/cardImageQuality"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="12dp"
-                app:cardElevation="1dp"
-                app:cardCornerRadius="12dp"
-                app:strokeWidth="0dp">
+                android:layout_marginTop="12dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -458,7 +464,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/choose"
-                            style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+                            style="@style/Widget.TumblrDownloader.Aurora.Button.Glass" />
 
                     </LinearLayout>
 
@@ -476,14 +482,12 @@
 
             <!-- Card: Video quality -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.TumblrDownloader.Aurora.Card"
                 android:id="@+id/cardVideoQuality"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="12dp"
-                app:cardElevation="1dp"
-                app:cardCornerRadius="12dp"
-                app:strokeWidth="0dp">
+                android:layout_marginTop="12dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -527,7 +531,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/choose"
-                            style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+                            style="@style/Widget.TumblrDownloader.Aurora.Button.Glass" />
 
                     </LinearLayout>
 
@@ -545,14 +549,12 @@
 
             <!-- Card: Blog scan interval -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.TumblrDownloader.Aurora.Card"
                 android:id="@+id/cardBlogScanInterval"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="12dp"
-                app:cardElevation="1dp"
-                app:cardCornerRadius="12dp"
-                app:strokeWidth="0dp">
+                android:layout_marginTop="12dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -591,7 +593,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/choose"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+                        style="@style/Widget.TumblrDownloader.Aurora.Button.Glass" />
 
                 </LinearLayout>
 
@@ -599,14 +601,12 @@
 
             <!-- Card: Long-blog confirmation threshold -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.TumblrDownloader.Aurora.Card"
                 android:id="@+id/cardBlogLongThreshold"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="12dp"
-                app:cardElevation="1dp"
-                app:cardCornerRadius="12dp"
-                app:strokeWidth="0dp">
+                android:layout_marginTop="12dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -645,7 +645,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/choose"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+                        style="@style/Widget.TumblrDownloader.Aurora.Button.Glass" />
 
                 </LinearLayout>
 
@@ -653,25 +653,23 @@
 
             <!-- Card: Clear auto-detection cache -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.TumblrDownloader.Aurora.Card"
                 android:id="@+id/cardClearCache"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="8dp"
-                app:cardElevation="1dp"
-                app:cardCornerRadius="12dp"
-                app:strokeWidth="0dp"
                 android:padding="0dp">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnClearCache"
+                    style="@style/Widget.TumblrDownloader.Aurora.Button.Glass"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="48dp"
                     android:text="@string/pref_clear_cache"
                     android:textAlignment="center"
-                    style="@style/Widget.MaterialComponents.Button"
-                    app:backgroundTint="@color/red_500"
-                    android:textColor="@color/white" />
+                    android:textColor="@color/red_500"
+                    android:textStyle="bold" />
 
             </com.google.android.material.card.MaterialCardView>
 
@@ -679,4 +677,6 @@
 
     </ScrollView>
 
-</LinearLayout>
+    </LinearLayout>
+
+</FrameLayout>

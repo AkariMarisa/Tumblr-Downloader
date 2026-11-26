@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Media viewer (Phase 1 C7, mockup s7): IMMERSIVE DARK shell — always
+     black regardless of theme, white system icons, glass Back pill.
+     The window background is also black (MediaViewerActivity passes
+     android.R.color.black to WaterMotion.revealOnOpen) so the status bar
+     strip matches. -->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tool="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#FF000000"
     android:padding="12dp">
 
     <ImageView
@@ -34,9 +40,18 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnBack"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="44dp"
         android:layout_marginBottom="16dp"
+        android:background="@drawable/aurora_btn_on_dark"
+        android:backgroundTint="@null"
+        android:minWidth="0dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:paddingStart="28dp"
+        android:paddingEnd="28dp"
         android:text="@string/back"
+        android:textColor="#FFFFFFFF"
+        android:textSize="15sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />

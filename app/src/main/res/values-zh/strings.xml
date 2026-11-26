@@ -47,6 +47,12 @@
     <string name="drawer_user_status_logged_out">未登录</string>
     <string name="about_description">一个轻量级的 Tumblr 媒体下载工具。支持通过分享链接或粘贴链接的方式，快速下载 Tumblr 帖子中的图片和视频。</string>
     <string name="about_version">版本：%1$s</string>
+    <string name="about_link_github">GitHub</string>
+    <string name="about_link_fdroid">F-Droid</string>
+    <string name="about_link_kofi">Ko-fi</string>
+    <string name="about_kofi_card">如果这个应用帮到了你，欢迎在 Ko-fi 支持开发</string>
+    <string name="about_kofi_action">在 Ko-fi 支持</string>
+    <string name="about_license">MIT · 开源</string>
     <string name="clear_all_downloads">清空已完成下载</string>
     <string name="pause_all">全部暂停</string>
     <string name="resume_all">全部开始</string>

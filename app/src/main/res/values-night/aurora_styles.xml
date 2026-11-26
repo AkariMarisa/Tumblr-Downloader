@@ -28,5 +28,6 @@
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:enforceNavigationBarContrast">false</item>
         <item name="android:windowAnimationStyle">@style/Anim.Water.Activity</item>
+        <item name="homeAsUpIndicator">@drawable/ic_aurora_back</item>
     </style>
 </resources>

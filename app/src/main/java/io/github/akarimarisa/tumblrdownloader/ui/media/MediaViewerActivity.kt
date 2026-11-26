@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
 import com.bumptech.glide.Glide
 import io.github.akarimarisa.tumblrdownloader.databinding.ActivityMediaViewerBinding
 import io.github.akarimarisa.tumblrdownloader.utils.LocaleHelper
@@ -34,7 +35,16 @@ class MediaViewerActivity : AppCompatActivity() {
         binding = ActivityMediaViewerBinding.inflate(layoutInflater)
         setContentView(binding.root)
         // Water: circular reveal on open (drop on surface), skip on recreate.
-        WaterMotion.revealOnOpen(this, savedInstanceState)
+        // Immersive dark (mockup s7): black window strip behind the system
+        // bars to match the black content.
+        WaterMotion.revealOnOpen(this, savedInstanceState, android.R.color.black)
+
+        // Black shell => force WHITE status/nav icons in BOTH themes (the
+        // day theme defaults to dark icons, which vanish on black).
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
 
 
         val url = intent.getStringExtra(KEY_MEDIA_URL).orEmpty()

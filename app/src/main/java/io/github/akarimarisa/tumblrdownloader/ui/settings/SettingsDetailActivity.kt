@@ -174,7 +174,10 @@ class SettingsDetailActivity : AppCompatActivity() {
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        supportActionBar?.title = getString(category.titleRes)
+        // Mockup s5: the page title lives large BELOW the back chevron,
+        // so the toolbar itself stays title-less.
+        supportActionBar?.setDisplayShowTitleEnabled(false)
+        binding.tvPageTitle.text = getString(category.titleRes)
 
         setupLanguageSelector()
 
